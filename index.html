@@ -417,6 +417,20 @@ select:focus-visible, button:focus-visible { outline: 3px solid rgba(181,18,27,.
 .slot-prompt { color: #a7111a; font-size: 11px; font-weight: 800; line-height: 1.3; }
 .slot-value { font-size: 11px; line-height: 1.35; }
 
+
+  .answer-mode { margin: 14px 0 10px; padding: 11px 12px; border: 1px solid #eee1e2; border-radius: 11px; background: #fff; }
+  .answer-mode-label { margin-bottom: 8px; color: #777b84; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .answer-mode-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .mode-choice { min-height: 39px; border: 1px solid #e6e6eb; border-radius: 8px; background: #fafafb; color: #555965; font-size: 12px; font-weight: 800; cursor: pointer; }
+  .mode-choice.active { border-color: #c51b25; background: #fff0f1; color: #a7111a; box-shadow: inset 0 0 0 1px #c51b25; }
+  .answer-mode-caption { margin-top: 7px; color: #858893; font-size: 10px; line-height: 1.35; }
+  .answer-area.oral-match .slot-number { display: none; }
+  .answer-area.oral-match .answer-slots { grid-template-columns: 1fr; }
+  .answer-area.oral-match .answer-slot { min-height: 45px; }
+  .answer-area.oral-match .selection-status { display: none !important; }
+  .answer-area.oral-match .slot-prompt { font-size: 12px; }
+  @media (max-width: 380px) { .answer-mode-buttons { grid-template-columns: 1fr 1fr; } }
+
 </style>
 
 <style>
@@ -495,7 +509,15 @@ select:focus-visible, button:focus-visible { outline: 3px solid rgba(181,18,27,.
         <select id="groupSelect"><option value="__all">Вся верхняя конечность</option></select>
       </div>
     </div>
-    <div class="mode-note" id="modeNote">Для начала и прикрепления отметь все правильные места в списке. Для функции выбери один ответ.</div>
+    <div class="answer-mode" aria-label="Режим ответов">
+      <div class="answer-mode-label">Режим ответов</div>
+      <div class="answer-mode-buttons">
+        <button type="button" class="mode-choice" id="standardModeBtn" aria-pressed="true">Обычный</button>
+        <button type="button" class="mode-choice" id="oralModeBtn" aria-pressed="false">Сложный</button>
+      </div>
+      <div class="answer-mode-caption" id="modeCaption">Показывать число мест и слоты.</div>
+    </div>
+    <div class="mode-note" id="modeNote">Для начала и прикрепления выбери места. Для функции — один вариант.</div>
     <div class="button-row"><button class="primary" id="startBtn">Начать тренировку <span aria-hidden="true">→</span></button></div>
     <details class="personal-stats stats-details">
       <summary class="stats-summary">Моя статистика <span>Посмотреть результаты</span></summary>
@@ -746,6 +768,8 @@ let activeSlotIndex = 0;
 let slotWasFocused = false;
 let currentOptions = [];
 let selectedFunction = null;
+let oralSelections = new Set();
+let oralMode = (() => { try { return localStorage.getItem('anatomyAnswerMode') === 'oral'; } catch (_) { return false; } })();
 
 function shuffle(items) {
   const a = [...items];
@@ -939,7 +963,11 @@ function updateSlots(q) {
   const prompts = promptsFor(q);
   const filled = selectedSlotValues().length;
   const title = document.getElementById('answerAreaTitle');
+  const relationshipMatching = usesRelationshipMatching(q);
+  const oralRelationship = oralMode && relationshipMatching;
+  answerArea.classList.toggle('oral-match', oralRelationship);
   if (title) title.textContent = q.phase === 'origin' ? 'Места начала' : 'Места прикрепления';
+  selectionStatus.classList.toggle('hidden', oralMode);
   answerSlots.replaceChildren();
   for (let i = 0; i < needed; i++) {
     const slot = document.createElement('button');
@@ -963,7 +991,7 @@ function updateSlots(q) {
     content.append(value);
     slot.append(number, content);
 
-    if (usesRelationshipMatching(q) && answered) {
+    if (relationshipMatching && answered) {
       if (selected === correct[i]) slot.classList.add('correct');
       else if (selected) slot.classList.add('incorrect');
       else slot.classList.add('missed');
@@ -977,9 +1005,11 @@ function updateSlots(q) {
     });
     answerSlots.append(slot);
   }
-  selectionStatus.textContent = `${filled}/${needed}`;
-  selectionStatus.setAttribute('aria-label', `Заполнено ${filled} из ${needed}`);
-  submitBtn.disabled = filled !== needed;
+  if (!oralMode) {
+    selectionStatus.textContent = `${filled}/${needed}`;
+    selectionStatus.setAttribute('aria-label', `Заполнено ${filled} из ${needed}`);
+  }
+  submitBtn.disabled = oralRelationship ? filled !== needed : (oralMode ? oralSelections.size === 0 : filled !== needed);
 }
 function renderOptionList(q) {
   const multi = isMultiPhase(q.phase);
@@ -995,8 +1025,10 @@ function renderOptionList(q) {
   }
   optionsElement.replaceChildren();
   const correctSet = new Set(correctValues(q));
-  const selectedSet = new Set(multi ? selectedSlotValues() : (selectedFunction ? [selectedFunction] : []));
   const relationshipMatching = multi && usesRelationshipMatching(q);
+  const selectedSet = new Set(multi
+    ? (oralMode && !relationshipMatching ? [...oralSelections] : selectedSlotValues())
+    : (selectedFunction ? [selectedFunction] : []));
   const selectedIndexByValue = new Map(slotSelections.map((value, i) => [value, i]).filter(([value]) => value !== null && value !== undefined));
   const correctIndexByValue = new Map(correctValues(q).map((value, i) => [value, i]));
   visibleOptions.forEach((value, index) => {
@@ -1053,11 +1085,20 @@ function renderQuestion() {
   document.getElementById('questionLabel').textContent = `${phaseName} мышцы`;
   document.getElementById('questionText').textContent = ({ origin: 'Где начинается эта мышца?', insertion: 'К чему прикрепляется эта мышца?', function: 'Какова функция этой мышцы?' })[q.phase];
   document.getElementById('questionHint').textContent = '';
-  document.getElementById('optionsTitle').textContent = 'Варианты ответа';
-  answerArea.classList.toggle('hidden', !multi);
+  const relationshipMatching = multi && usesRelationshipMatching(q);
+  document.getElementById('optionsTitle').textContent = oralMode && multi
+    ? (relationshipMatching ? 'Варианты ответа' : 'Выбери все подходящие места')
+    : 'Варианты ответа';
+  answerArea.classList.toggle('hidden', !multi || (oralMode && !relationshipMatching));
   submitBtn.classList.toggle('hidden', !multi);
-  submitBtn.textContent = 'Проверить';
-  if (multi) updateSlots(q);
+  submitBtn.textContent = 'Ответить';
+  oralSelections = new Set();
+  if (multi && (!oralMode || relationshipMatching)) updateSlots(q);
+  else {
+    answerSlots.replaceChildren();
+    selectionStatus.classList.add('hidden');
+    submitBtn.disabled = true;
+  }
   currentOptions = multi ? makeMultiOptions(q) : makeFunctionOptions(q);
   renderOptionList(q);
   feedback.className = 'feedback hidden';
@@ -1067,6 +1108,13 @@ function renderQuestion() {
 }
 function toggleMultiChoice(button, value, q) {
   if (answered) return;
+  if (oralMode && !usesRelationshipMatching(q)) {
+    if (oralSelections.has(value)) oralSelections.delete(value);
+    else oralSelections.add(value);
+    submitBtn.disabled = oralSelections.size === 0;
+    renderOptionList(q);
+    return;
+  }
   const existingIndex = slotSelections.indexOf(value);
   if (existingIndex >= 0) {
     if (slotWasFocused && activeSlotIndex != null && activeSlotIndex !== existingIndex) {
@@ -1121,9 +1169,44 @@ function submitMulti() {
   if (answered) return;
   const q = questions[questionIndex];
   const correct = correctValues(q);
+  const matching = usesRelationshipMatching(q);
+
+  if (oralMode) {
+    if (matching) {
+      const chosen = selectedSlotValues();
+      if (chosen.length !== correct.length) return;
+      const isCorrect = correct.every((value, index) => slotSelections[index] === value);
+      const details = [];
+      const prompts = promptsFor(q);
+      if (!isCorrect) correct.forEach((value, index) => {
+        if (slotSelections[index] !== value) details.push(`${prompts[index] || 'Место'} → ${value}`);
+      });
+      addFeedback(isCorrect, isCorrect ? 'Все ответы верны!' : 'Есть неточности',
+        isCorrect ? 'Все соответствия указаны верно.' : 'Правильные соответствия показаны ниже.', details);
+      finishAnswer(q, isCorrect, [...slotSelections]);
+      renderOptionList(q);
+      updateSlots(q);
+      return;
+    }
+
+    const chosen = [...oralSelections];
+    if (!chosen.length) return;
+    const missing = correct.filter(value => !oralSelections.has(value));
+    const extra = chosen.filter(value => !correct.includes(value));
+    const isCorrect = missing.length === 0 && extra.length === 0;
+    const details = [];
+    if (missing.length) details.push(`Не указано: ${missing.join('; ')}.`);
+    if (extra.length) details.push(`Лишний выбор: ${extra.join('; ')}.`);
+    addFeedback(isCorrect, isCorrect ? 'Все ответы верны!' : 'Есть неточности',
+      isCorrect ? 'Все необходимые места указаны.' : 'Правильный набор показан ниже.',
+      isCorrect ? [] : [...details, `Правильные места: ${correct.join('; ')}.`]);
+    finishAnswer(q, isCorrect, chosen);
+    renderOptionList(q);
+    return;
+  }
+
   const chosen = selectedSlotValues();
   if (chosen.length !== correct.length) return;
-  const matching = usesRelationshipMatching(q);
   const isCorrect = matching
     ? correct.every((value, index) => slotSelections[index] === value)
     : chosen.length === correct.length && chosen.every(value => correct.includes(value));
@@ -1309,6 +1392,24 @@ function showSummary() {
 }
 function backToSetup() { show('setup'); }
 
+function setAnswerMode(mode) {
+  oralMode = mode === 'oral';
+  try { localStorage.setItem('anatomyAnswerMode', oralMode ? 'oral' : 'standard'); } catch (_) {}
+  const standardButton = document.getElementById('standardModeBtn');
+  const oralButton = document.getElementById('oralModeBtn');
+  standardButton.classList.toggle('active', !oralMode);
+  oralButton.classList.toggle('active', oralMode);
+  standardButton.setAttribute('aria-pressed', String(!oralMode));
+  oralButton.setAttribute('aria-pressed', String(oralMode));
+  document.getElementById('modeCaption').textContent = oralMode
+    ? 'Количество правильных мест скрыто.'
+    : 'Показываются слоты и число мест.';
+  document.getElementById('modeNote').textContent = oralMode
+    ? 'Начало и прикрепление: укажи все места без подсказки количества.'
+    : 'Начало и прикрепление: заполни слоты. Для функции — один вариант.';
+}
+document.getElementById('standardModeBtn').addEventListener('click', () => setAnswerMode('standard'));
+document.getElementById('oralModeBtn').addEventListener('click', () => setAnswerMode('oral'));
 document.getElementById('startBtn').addEventListener('click', () => startTraining());
 document.getElementById('prevOptionsBtn').addEventListener('click', () => {
   if (currentOptionPage > 0) { currentOptionPage--; renderOptionList(questions[questionIndex]); }
@@ -1354,7 +1455,7 @@ regionSelect.addEventListener('change', () => updateGroupOptions('__all'));
 groupSelect.addEventListener('change', setMuscleCount);
 
 
-document.getElementById('modeNote').textContent = `Начало и прикрепление: заполни все поля и нажми «Проверить». Функция: выбери один из четырёх вариантов.`;
+setAnswerMode(oralMode ? 'oral' : 'standard');
 updateGroupOptions('__all');
 updateSavedStats();
 </script>
