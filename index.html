@@ -510,6 +510,31 @@ select:focus-visible, button:focus-visible { outline: 3px solid rgba(181,18,27,.
   .atlas-card { padding: 18px; }
   .atlas-frame { height: min(70vh, 720px); min-height: 440px; }
 }
+
+/* Group checkboxes and optional textbook sequence */
+.filter-fields { grid-template-columns: minmax(190px, .58fr) minmax(0, 1.42fr) !important; align-items: start; gap: 14px; }
+.group-picker-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
+.group-picker-title { color:#363943; font-size:12px; font-weight:800; }
+.select-all-groups { display:inline-flex !important; align-items:center; gap:6px; margin:0 !important; color:#777b84 !important; font-size:11px !important; font-weight:650 !important; letter-spacing:0 !important; white-space:nowrap; cursor:pointer; }
+.select-all-groups input, .group-option input, .book-order-toggle input { width:13px; height:13px; margin:0; accent-color:#b5121b; flex:0 0 auto; }
+.group-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 12px; max-height:218px; overflow:auto; padding:9px 10px; border:1px solid #e5e6eb; border-radius:11px; background:#fff; }
+.group-options.all-scope { grid-template-columns:repeat(3,minmax(0,1fr)); max-height:260px; }
+.group-option { display:flex !important; align-items:flex-start; gap:7px; min-width:0; min-height:27px; margin:0 !important; padding:4px 2px; color:#4b505b !important; font-size:11px !important; font-weight:550 !important; line-height:1.35; letter-spacing:0 !important; cursor:pointer; }
+.group-option input { margin-top:1px; }
+.group-option span { min-width:0; overflow-wrap:anywhere; }
+.group-region-heading { grid-column:1/-1; margin:6px 0 1px; padding:3px 1px 5px; border-bottom:1px solid #f0e2e3; color:#9b1019; font-size:9px; font-weight:850; letter-spacing:.06em; text-transform:uppercase; }
+.group-picker-footer { display:flex; justify-content:flex-start; margin-top:7px; }
+.book-order-toggle { display:inline-flex !important; align-items:center; gap:6px; margin:0 !important; color:#8a8d96 !important; font-size:10px !important; font-weight:550 !important; letter-spacing:0 !important; cursor:pointer; }
+.book-order-toggle input { width:12px; height:12px; accent-color:#b5121b; }
+.primary:disabled { opacity:.45; cursor:not-allowed; box-shadow:none !important; }
+@media (max-width:760px) {
+  .filter-fields { grid-template-columns:1fr !important; }
+  .group-options, .group-options.all-scope { grid-template-columns:repeat(2,minmax(0,1fr)); max-height:220px; }
+}
+@media (max-width:390px) {
+  .group-options, .group-options.all-scope { grid-template-columns:1fr; }
+  .group-picker-head { align-items:flex-start; }
+}
 </style>
 
 </head>
@@ -531,8 +556,8 @@ select:focus-visible, button:focus-visible { outline: 3px solid rgba(181,18,27,.
       <div><h2>Выбери тренировку</h2><p>Можно пройти отдельную группу, всю область тела или все мышцы человека.</p></div>
       <div class="count-pill" id="muscleCount"></div>
     </div>
-    <div class="fields">
-      <div class="field">
+    <div class="fields filter-fields">
+      <div class="field region-field">
         <label for="region">Область тела</label>
         <select id="region">
           <option value="all">Все мышцы человека</option>
@@ -546,9 +571,15 @@ select:focus-visible, button:focus-visible { outline: 3px solid rgba(181,18,27,.
           <option value="head">Голова</option>
         </select>
       </div>
-      <div class="field">
-        <label for="groupSelect">Группа мышц</label>
-        <select id="groupSelect"><option value="__all">Вся верхняя конечность</option></select>
+      <div class="field group-field">
+        <div class="group-picker-head">
+          <div class="group-picker-title">Группы мышц</div>
+          <label class="select-all-groups"><input type="checkbox" id="allGroupsToggle" checked> <span id="allGroupsLabel">Вся область</span></label>
+        </div>
+        <div class="group-options" id="groupOptions" aria-label="Выбор групп мышц"></div>
+        <div class="group-picker-footer">
+          <label class="book-order-toggle"><input type="checkbox" id="bookOrderToggle"> <span>По порядку в учебнике</span></label>
+        </div>
       </div>
     </div>
     <div class="answer-mode" aria-label="Режим ответов">
@@ -674,8 +705,9 @@ function splitPlaces(value) {
   return String(value || '').split(/\s*,\s*/).map(capitalisePlace).filter(Boolean);
 }
 
-const muscles = musclesRaw.map(m => ({
+const muscles = musclesRaw.map((m, bookOrderIndex) => ({
   ...m,
+  bookOrderIndex,
   region: m.region || 'upper',
   bucket: m.region || m.bucket || 'upper',
   groupKey: m.groupKey || m.group,
@@ -779,7 +811,10 @@ document.addEventListener('keydown', event => {
 });
 
 const regionSelect = document.getElementById('region');
-const groupSelect = document.getElementById('groupSelect');
+const groupOptionsElement = document.getElementById('groupOptions');
+const allGroupsToggle = document.getElementById('allGroupsToggle');
+const allGroupsLabel = document.getElementById('allGroupsLabel');
+const bookOrderToggle = document.getElementById('bookOrderToggle');
 const setup = document.getElementById('setup');
 const quiz = document.getElementById('quiz');
 const summary = document.getElementById('summary');
@@ -804,7 +839,9 @@ let correctTotal = 0;
 let wrongTotal = 0;
 let mistakes = [];
 let isReview = false;
-let lastSelection = { region: 'upper', group: '__all' };
+let lastSelection = { region: 'upper', groupIds: [], bookOrder: false };
+let selectedGroupIds = new Set();
+let bookOrderMode = (() => { try { return localStorage.getItem('anatomyBookOrderMode') === 'true'; } catch (_) { return false; } })();
 let slotSelections = [];
 let activeSlotIndex = 0;
 let slotWasFocused = false;
@@ -973,20 +1010,98 @@ function show(section) {
   quiz.classList.toggle('hidden', section !== 'quiz');
   summary.classList.toggle('hidden', section !== 'summary');
 }
+function selectionGroupLabel(muscle) {
+  const raw = muscle.groupKey || muscle.group || 'Без группы';
+  // In Table 22 the anterior and posterior forearm groups are split into layers.
+  // The selector offers the whole group; the quiz retains the layer label on each muscle.
+  if (raw.startsWith('Предплечье · передняя группа ·')) return 'Предплечье · передняя группа';
+  if (raw.startsWith('Предплечье · задняя группа ·')) return 'Предплечье · задняя группа';
+  return raw;
+}
+function groupIdFor(region, label) { return `${region}::${label}`; }
+function availableSelectionGroups(region = regionSelect.value) {
+  const scoped = region === 'all' ? muscles : muscles.filter(m => m.region === region);
+  const byId = new Map();
+  scoped.forEach(m => {
+    const label = selectionGroupLabel(m);
+    const id = groupIdFor(m.region, label);
+    if (!byId.has(id)) byId.set(id, { id, label, region: m.region, count: 0 });
+    byId.get(id).count++;
+  });
+  return [...byId.values()];
+}
 function selectedMuscles() {
   const region = regionSelect.value;
-  if (region === 'all') return [...muscles];
-  const inRegion = muscles.filter(m => m.region === region);
-  const group = groupSelect.value;
-  return group === '__all' ? inRegion : inRegion.filter(m => m.groupKey === group);
+  const inScope = region === 'all' ? muscles : muscles.filter(m => m.region === region);
+  return inScope.filter(m => selectedGroupIds.has(groupIdFor(m.region, selectionGroupLabel(m))));
+}
+function updateMasterGroupToggle() {
+  const groups = availableSelectionGroups();
+  const selectedCount = groups.filter(g => selectedGroupIds.has(g.id)).length;
+  allGroupsToggle.checked = groups.length > 0 && selectedCount === groups.length;
+  allGroupsToggle.indeterminate = selectedCount > 0 && selectedCount < groups.length;
+  allGroupsToggle.disabled = groups.length === 0;
+  allGroupsLabel.textContent = regionSelect.value === 'all' ? 'Все группы' : 'Вся область';
+}
+function renderGroupOptions() {
+  const groups = availableSelectionGroups();
+  const isAll = regionSelect.value === 'all';
+  groupOptionsElement.classList.toggle('all-scope', isAll);
+  groupOptionsElement.replaceChildren();
+  let currentRegion = null;
+  const regionNames = {
+    upper: 'Верхняя конечность', lower: 'Нижняя конечность', back: 'Спина',
+    chest: 'Грудь', abdomen: 'Живот', perineum: 'Промежность и тазовое дно',
+    neck: 'Шея', head: 'Голова'
+  };
+  groups.forEach(group => {
+    if (isAll && group.region !== currentRegion) {
+      currentRegion = group.region;
+      const heading = document.createElement('div');
+      heading.className = 'group-region-heading';
+      heading.textContent = regionNames[group.region] || group.region;
+      groupOptionsElement.append(heading);
+    }
+    const label = document.createElement('label');
+    label.className = 'group-option';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = selectedGroupIds.has(group.id);
+    input.value = group.id;
+    input.addEventListener('change', () => {
+      if (input.checked) selectedGroupIds.add(group.id);
+      else selectedGroupIds.delete(group.id);
+      updateMasterGroupToggle();
+      setMuscleCount();
+    });
+    const text = document.createElement('span');
+    text.textContent = group.label.replaceAll(' · ', ' — ');
+    label.append(input, text);
+    groupOptionsElement.append(label);
+  });
+  updateMasterGroupToggle();
+}
+function updateGroupOptions(savedGroupIds = null) {
+  const groups = availableSelectionGroups();
+  if (Array.isArray(savedGroupIds)) {
+    const validIds = new Set(groups.map(g => g.id));
+    selectedGroupIds = new Set(savedGroupIds.filter(id => validIds.has(id)));
+  } else {
+    selectedGroupIds = new Set(groups.map(g => g.id));
+  }
+  renderGroupOptions();
+  setMuscleCount();
 }
 function startTraining(reviewQuestions = null) {
-  lastSelection = { region: regionSelect.value, group: groupSelect.value };
   isReview = Array.isArray(reviewQuestions);
   let selected;
   if (isReview) selected = reviewQuestions;
   else {
-    selected = shuffle(selectedMuscles()).flatMap(m => [{muscle:m, phase:'origin'}, {muscle:m, phase:'insertion'}, {muscle:m, phase:'function'}]);
+    const pickedMuscles = selectedMuscles();
+    if (!pickedMuscles.length) return;
+    lastSelection = { region: regionSelect.value, groupIds: [...selectedGroupIds], bookOrder: bookOrderMode };
+    const orderedMuscles = bookOrderMode ? [...pickedMuscles].sort((a, b) => a.bookOrderIndex - b.bookOrderIndex) : shuffle(pickedMuscles);
+    selected = orderedMuscles.flatMap(m => [{muscle:m, phase:'origin'}, {muscle:m, phase:'insertion'}, {muscle:m, phase:'function'}]);
   }
   questions = selected;
   questionIndex = 0;
@@ -1464,7 +1579,7 @@ submitBtn.addEventListener('click', submitMulti);
 nextBtn.addEventListener('click', advance);
 document.getElementById('exitBtn').addEventListener('click', backToSetup);
 document.getElementById('summaryBackBtn').addEventListener('click', backToSetup);
-document.getElementById('retryBtn').addEventListener('click', () => { const saved = lastSelection && typeof lastSelection === 'object' ? lastSelection : { region: 'upper', group: '__all' }; regionSelect.value = saved.region || 'upper'; updateGroupOptions(saved.group || '__all'); startTraining(); });
+document.getElementById('retryBtn').addEventListener('click', () => { const saved = lastSelection && typeof lastSelection === 'object' ? lastSelection : { region: 'upper' }; regionSelect.value = saved.region || 'upper'; bookOrderMode = saved.bookOrder === true; bookOrderToggle.checked = bookOrderMode; try { localStorage.setItem('anatomyBookOrderMode', bookOrderMode ? 'true' : 'false'); } catch (_) {} updateGroupOptions(Array.isArray(saved.groupIds) ? saved.groupIds : null); startTraining(); });
 document.getElementById('reviewBtn').addEventListener('click', () => startTraining(mistakes.map(item => item.question)));
 document.getElementById('clearStatsBtn').addEventListener('click', () => { try { localStorage.removeItem('anatomyUpperLimbStats'); localStorage.removeItem('anatomyAllMusclesStatsV1'); } catch (_) {} updateSavedStats(); });
 function setMuscleCount() {
@@ -1477,28 +1592,23 @@ function setMuscleCount() {
     return last === 1 ? one : last >= 2 && last <= 4 ? few : many;
   };
   document.getElementById('muscleCount').textContent = `${n} ${plural(n, 'мышца', 'мышцы', 'мышц')} · ${questions} ${plural(questions, 'вопрос', 'вопроса', 'вопросов')}`;
+  document.getElementById('startBtn').disabled = n === 0;
 }
-function updateGroupOptions(keepValue='__all') {
-  const region = regionSelect.value;
-  groupSelect.replaceChildren();
-  if (region === 'all') {
-    const opt = document.createElement('option'); opt.value='__all'; opt.textContent='Все группы'; groupSelect.append(opt); groupSelect.disabled=true;
-  } else {
-    groupSelect.disabled=false;
-    const regionName = regionSelect.options[regionSelect.selectedIndex].text;
-    const allOpt = document.createElement('option'); allOpt.value='__all'; allOpt.textContent=`Вся область: ${regionName}`; groupSelect.append(allOpt);
-    const groups = [...new Set(muscles.filter(m=>m.region===region).map(m=>m.groupKey || m.group))];
-    groups.forEach(group => { const o=document.createElement('option'); o.value=group; o.textContent=group; groupSelect.append(o); });
-    groupSelect.value = groups.includes(keepValue) ? keepValue : '__all';
-  }
+regionSelect.addEventListener('change', () => updateGroupOptions());
+allGroupsToggle.addEventListener('change', () => {
+  const groups = availableSelectionGroups();
+  selectedGroupIds = allGroupsToggle.checked ? new Set(groups.map(g => g.id)) : new Set();
+  renderGroupOptions();
   setMuscleCount();
-}
-regionSelect.addEventListener('change', () => updateGroupOptions('__all'));
-groupSelect.addEventListener('change', setMuscleCount);
-
+});
+bookOrderToggle.checked = bookOrderMode;
+bookOrderToggle.addEventListener('change', () => {
+  bookOrderMode = bookOrderToggle.checked;
+  try { localStorage.setItem('anatomyBookOrderMode', bookOrderMode ? 'true' : 'false'); } catch (_) {}
+});
 
 setAnswerMode(oralMode ? 'oral' : 'standard');
-updateGroupOptions('__all');
+updateGroupOptions();
 updateSavedStats();
 </script>
 <script>
