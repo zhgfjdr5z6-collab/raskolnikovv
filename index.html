@@ -470,6 +470,48 @@ select:focus-visible, button:focus-visible { outline: 3px solid rgba(181,18,27,.
 
 </style>
 
+
+<style id="wide-screen-layout-v1">
+/* Wide-screen layout: desktop gets more breathing room; mobile/tablet rules stay untouched. */
+@media (min-width: 900px) {
+  .app {
+    width: min(1360px, calc(100% - 64px));
+    padding-top: 30px;
+    padding-bottom: 48px;
+  }
+  .topline { margin-bottom: 28px; }
+  .hero { margin-bottom: 22px; }
+  .quiz { padding: 26px; }
+  .quiz-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(340px, .8fr);
+    gap: 28px;
+    align-items: start;
+  }
+  .quiz-main { min-width: 0; max-width: none; }
+  .atlas-card {
+    position: sticky;
+    top: 20px;
+    padding: 16px;
+  }
+  .atlas-frame {
+    height: min(66vh, 650px);
+    min-height: 380px;
+  }
+  .atlas-modal-panel { width: min(1080px, calc(100vw - 72px)); }
+  .question-text { font-size: clamp(21px, 1.7vw, 27px); }
+  .options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+  .option { min-height: 56px; }
+  .answer-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+}
+@media (min-width: 1450px) {
+  .app { width: min(1480px, calc(100% - 96px)); }
+  .quiz { padding: 30px; }
+  .quiz-grid { grid-template-columns: minmax(0, 1.25fr) minmax(390px, .75fr); gap: 34px; }
+  .atlas-card { padding: 18px; }
+  .atlas-frame { height: min(70vh, 720px); min-height: 440px; }
+}
+</style>
+
 </head>
 <body>
 <main class="app">
