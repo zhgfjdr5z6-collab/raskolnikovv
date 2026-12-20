@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#b5121b" />
+  <meta name="description" content="Тренажёр по началу, прикреплению и функциям мышц человека." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Анатомия" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#b5121b" />
+<title>Анатомия — мышцы человека</title>
+<style>
+  :root {
+    --ink: #29444d;
+    --muted: #74858a;
+    --paper: #f7f9f7;
+    --card: #ffffff;
+    --line: #e2eae6;
+    --teal: #5a9e91;
+    --teal-dark: #397f74;
+    --teal-soft: #edf6f2;
+    --gold: #d9bd83;
+    --correct: #19734e;
+    --correct-bg: #e8f5ed;
+    --wrong: #b34242;
+    --wrong-bg: #fff0ed;
+    --shadow: 0 8px 26px rgba(40, 70, 65, .055);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 8% 6%, rgba(217,189,131,.08), transparent 24rem),
+      radial-gradient(circle at 95% 90%, rgba(90,158,145,.07), transparent 27rem),
+      var(--paper);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  button, select { font: inherit; }
+  .app { width: min(980px, calc(100% - 34px)); margin: 0 auto; padding: calc(34px + env(safe-area-inset-top)) 0 calc(56px + env(safe-area-inset-bottom)); }
+  .topline { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 25px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center;
+    color: #fff; background: linear-gradient(145deg, #5a9e91, #397f74); font-family: Georgia, serif; font-size: 22px; font-weight: 700;
+    box-shadow: 0 7px 18px rgba(19,43,58,.2);
+  }
+  .brand-name { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); font-weight: 800; }
+  .edition { color: var(--muted); font-size: 12px; letter-spacing: .05em; text-align: right; }
+  .hero { margin-bottom: 24px; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--teal-dark); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+  .eyebrow::before { content: ""; display: block; height: 2px; width: 22px; background: var(--gold); }
+  h1 { margin: 10px 0 8px; max-width: 760px; font-family: Georgia, "Times New Roman", serif; font-size: clamp(32px, 5vw, 48px); line-height: 1.05; letter-spacing: -.035em; font-weight: 700; }
+  .intro { color: var(--muted); margin: 0; line-height: 1.65; max-width: 690px; font-size: 15px; }
+  .panel { background: var(--card); border: 1px solid rgba(210,222,218,.9); border-radius: 19px; box-shadow: var(--shadow); }
+  .setup { padding: clamp(22px, 4vw, 34px); }
+  .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+  .section-head h2 { margin: 0 0 6px; font-family: Georgia, serif; font-size: 24px; }
+  .section-head p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+  .count-pill { white-space: nowrap; border-radius: 99px; padding: 8px 12px; background: var(--teal-soft); color: var(--teal-dark); font-size: 12px; font-weight: 800; }
+  .fields { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+  .field label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 800; letter-spacing: .04em; color: #536873; }
+  select {
+    width: 100%; padding: 14px 42px 14px 14px; border-radius: 12px; border: 1px solid var(--line);
+    color: var(--ink); background: #fbfcfa; outline: none; cursor: pointer; min-height: 50px;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23536873' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 15px center;
+  }
+  select:focus-visible, button:focus-visible { outline: 3px solid rgba(24,124,120,.25); outline-offset: 2px; }
+  .mode-note { margin: 17px 0 22px; padding: 13px 15px; border-left: 3px solid var(--gold); border-radius: 0 10px 10px 0; background: #faf8f1; color: #63737a; font-size: 12px; line-height: 1.55; }
+  .personal-stats { margin: 0 0 22px; padding: 16px; border: 1px solid var(--line); border-radius: 15px; background: #fbfcfa; }
+  .personal-stats-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .personal-stats-head h3 { margin: 0; font-size: 13px; letter-spacing: .04em; }
+  .personal-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .personal-stat { padding: 11px; border-radius: 10px; background: #f0f5f2; }
+  .personal-stat strong { display: block; font-size: 21px; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .personal-stat span { display: block; color: var(--muted); font-size: 10px; margin-top: 3px; }
+  .personal-stats-note { margin: 11px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+  .primary, .secondary, .quiet {
+    border: 0; border-radius: 12px; padding: 14px 20px; cursor: pointer; font-weight: 800; transition: transform .15s, background .15s, box-shadow .15s;
+  }
+  .primary { color: white; background: var(--teal); box-shadow: 0 8px 18px rgba(24,124,120,.18); }
+  .primary:hover { background: var(--teal-dark); transform: translateY(-1px); }
+  .secondary { color: var(--teal-dark); background: var(--teal-soft); }
+  .secondary:hover { background: #d8eeea; }
+  .quiet { color: var(--muted); background: transparent; padding-left: 10px; padding-right: 10px; }
+  .quiet:hover { color: var(--ink); background: #f2f6f4; }
+  .button-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .hidden { display: none !important; }
+  .quiz { padding: clamp(20px, 4vw, 34px); }
+  .quiz-top { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 15px; }
+  .round-label { display: inline-flex; align-items: center; gap: 8px; color: var(--teal-dark); font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .13em; }
+  .round-label::before { content: ""; width: 7px; height: 7px; background: var(--gold); border-radius: 50%; }
+  .progress-text { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .progress-track { width: 100%; height: 6px; border-radius: 99px; background: #eaf0ed; overflow: hidden; margin-bottom: 28px; }
+  .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), #6eaaa1); border-radius: inherit; transition: width .25s ease; }
+  .stats { display: flex; gap: 8px; margin-bottom: 25px; flex-wrap: wrap; }
+  .stat { background: #f5f8f6; border: 1px solid #e8eeeb; border-radius: 10px; padding: 8px 11px; color: var(--muted); font-size: 12px; }
+  .stat strong { color: var(--ink); margin-left: 5px; font-variant-numeric: tabular-nums; }
+  .muscle-kicker { color: var(--muted); font-size: 12px; font-weight: 700; margin-bottom: 7px; }
+  .muscle-title { margin: 0 0 7px; font-family: Georgia, serif; font-size: clamp(25px, 4vw, 34px); line-height: 1.15; }
+  .muscle-group { color: var(--teal-dark); font-size: 12px; font-weight: 700; margin-bottom: 25px; }
+  .question-box { background: #f5f8f6; border: 1px solid #e8efeb; border-radius: 15px; padding: 18px 19px; margin-bottom: 17px; }
+  .question-label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; font-weight: 900; margin-bottom: 6px; }
+  .question-text { font-family: Georgia, serif; font-size: 23px; font-weight: 700; }
+  .hint { margin-top: 7px; color: #819098; font-size: 12px; }
+  .options { display: grid; gap: 10px; }
+  .option {
+    position: relative; display: flex; align-items: flex-start; gap: 13px; width: 100%; text-align: left;
+    min-height: 54px; padding: 15px 16px; border: 1px solid var(--line); border-radius: 13px; color: var(--ink); background: white; cursor: pointer;
+    line-height: 1.5; font-size: 14px; transition: border .15s, background .15s, transform .15s;
+  }
+  .option:hover:not(:disabled) { border-color: #82b7ae; background: #fbfefd; transform: translateY(-1px); }
+  .option:disabled { cursor: default; opacity: 1; }
+  .option-letter { flex: 0 0 25px; width: 25px; height: 25px; display: grid; place-items: center; border-radius: 8px; background: #edf2ef; color: #647780; font-size: 11px; font-weight: 900; }
+  .option.correct { border-color: #8bc6a2; background: var(--correct-bg); }
+  .option.correct .option-letter { color: white; background: var(--correct); }
+  .option.incorrect { border-color: #e2a19a; background: var(--wrong-bg); }
+  .option.incorrect .option-letter { color: white; background: var(--wrong); }
+  .feedback { margin-top: 17px; border-radius: 13px; padding: 15px 17px; font-size: 13px; line-height: 1.55; }
+  .feedback.good { color: #176342; background: var(--correct-bg); border: 1px solid #cbe8d5; }
+  .feedback.bad { color: #923a35; background: var(--wrong-bg); border: 1px solid #f1d1ca; }
+  .feedback strong { display: block; font-size: 14px; margin-bottom: 3px; }
+  .quiz-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
+  .summary { padding: clamp(22px, 4vw, 36px); }
+  .summary-mark { width: 54px; height: 54px; border-radius: 17px; display: grid; place-items: center; background: var(--teal-soft); color: var(--teal-dark); font-size: 27px; margin-bottom: 17px; }
+  .summary h2 { margin: 0 0 7px; font-family: Georgia, serif; font-size: 30px; }
+  .summary-sub { color: var(--muted); line-height: 1.6; margin: 0 0 20px; }
+  .result-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 22px 0; }
+  .result-card { border: 1px solid var(--line); border-radius: 13px; padding: 15px; background: #fbfcfa; }
+  .result-number { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .result-caption { color: var(--muted); font-size: 11px; margin-top: 4px; }
+  .mistakes-title { font-size: 13px; font-weight: 900; margin: 25px 0 10px; }
+  .mistake-list { display: grid; gap: 9px; margin-bottom: 22px; }
+  .mistake { border: 1px solid #f0ddd7; background: #fffaf8; border-radius: 11px; padding: 12px 14px; font-size: 12px; line-height: 1.5; }
+  .mistake strong { display: block; color: var(--ink); font-size: 13px; margin-bottom: 3px; }
+  .mistake span { color: var(--muted); }
+  .source-note { color: #87949a; font-size: 11px; text-align: center; margin: 20px auto 0; line-height: 1.5; }
+  @media (max-width: 650px) {
+    .app { width: min(100% - 22px, 620px); padding-top: calc(20px + env(safe-area-inset-top)); padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+    .fields { grid-template-columns: 1fr; }
+    .edition { font-size: 10px; max-width: 110px; }
+    .result-grid { grid-template-columns: repeat(3, 1fr); }
+    .result-card { padding: 11px; }
+    .result-number { font-size: 22px; }
+    .quiz-actions { align-items: stretch; flex-direction: column-reverse; }
+    .quiz-actions button { width: 100%; }
+  }
+
+  .question-box { background: #f8faf8; border-color: #edf1ee; }
+  .options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .option { min-height: 58px; padding: 12px 13px; font-size: 13px; border-color: #e5ece8; background: #fff; }
+  .option-letter { background: #f0f4f1; }
+  .option.selected { border-color: #75afa4; background: #eef7f3; box-shadow: inset 0 0 0 1px #75afa4; }
+  .option.selected .option-letter { color: #fff; background: #5a9e91; }
+  .option.correct { border-color: #8bc6a2; background: var(--correct-bg); }
+  .option.missed { border-color: #d8b76e; background: #fff9e9; }
+  .answer-area { margin: 0 0 15px; padding: 14px; border: 1px solid #e5ece8; border-radius: 14px; background: #fbfcfb; }
+  .answer-area-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .answer-area-head strong { font-size:12px; }
+  .selection-status { color:var(--muted); font-size:11px; font-weight:700; }
+  .answer-slots { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .answer-slot { min-height:48px; display:flex; align-items:center; gap:9px; padding:9px 10px; border:1px dashed #d4dfd9; border-radius:10px; background:#fff; }
+  .slot-number { flex:0 0 23px; width:23px; height:23px; display:grid; place-items:center; border-radius:7px; color:#5b8179; background:#edf5f1; font-size:10px; font-weight:900; }
+  .slot-value { color:#718087; font-size:11px; line-height:1.35; }
+  .slot-value.filled { color:var(--ink); font-weight:700; }
+  .quiz-actions { align-items:center; }
+  .quiz-actions .primary { min-width:150px; }
+  .submit-hint { color:var(--muted); font-size:11px; margin-top:9px; line-height:1.4; }
+  .mode-note { background:#f6faf7; border-left-color:#b9d5cb; color:#708087; }
+  .feedback ul { margin:7px 0 0; padding-left:18px; }
+  .feedback li { margin:3px 0; }
+  @media (max-width: 650px) {
+    .options { grid-template-columns:1fr; }
+    .answer-slots { grid-template-columns:1fr 1fr; }
+    .option { min-height:54px; }
+  }
+  @media (max-width: 380px) {
+    .answer-slots { grid-template-columns:1fr; }
+  }
+
+
+  .question-box { background: #f8faf8; border-color: #edf1ee; }
+  .options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .option { min-height: 58px; padding: 12px 13px; font-size: 13px; border-color: #e5ece8; background: #fff; }
+  .option-letter { background: #f0f4f1; }
+  .option.selected { border-color: #75afa4; background: #eef7f3; box-shadow: inset 0 0 0 1px #75afa4; }
+  .option.selected .option-letter { color: #fff; background: #5a9e91; }
+  .option.correct { border-color: #8bc6a2; background: var(--correct-bg); }
+  .option.missed { border-color: #d8b76e; background: #fff9e9; }
+  .answer-area { margin: 0 0 15px; padding: 14px; border: 1px solid #e5ece8; border-radius: 14px; background: #fbfcfb; }
+  .answer-area-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .answer-area-head strong { font-size:12px; }
+  .selection-status { color:var(--muted); font-size:11px; font-weight:700; }
+  .answer-slots { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .answer-slot { min-height:48px; display:flex; align-items:center; gap:9px; padding:9px 10px; border:1px dashed #d4dfd9; border-radius:10px; background:#fff; }
+  .slot-number { flex:0 0 23px; width:23px; height:23px; display:grid; place-items:center; border-radius:7px; color:#5b8179; background:#edf5f1; font-size:10px; font-weight:900; }
+  .slot-value { color:#718087; font-size:11px; line-height:1.35; }
+  .slot-value.filled { color:var(--ink); font-weight:700; }
+  .quiz-actions { align-items:center; }
+  .quiz-actions .primary { min-width:150px; }
+  .submit-hint { color:var(--muted); font-size:11px; margin-top:9px; line-height:1.4; }
+  .mode-note { background:#f6faf7; border-left-color:#b9d5cb; color:#708087; }
+  .feedback ul { margin:7px 0 0; padding-left:18px; }
+  .feedback li { margin:3px 0; }
+  @media (max-width: 650px) {
+    .options { grid-template-columns:1fr; }
+    .answer-slots { grid-template-columns:1fr 1fr; }
+    .option { min-height:54px; }
+  }
+  @media (max-width: 380px) {
+    .answer-slots { grid-template-columns:1fr; }
+  }
+
+
+/* Clean red mobile-first redesign */
+:root {
+  --ink: #20232a;
+  --muted: #737782;
+  --paper: #f5f6f8;
+  --card: #ffffff;
+  --line: #e5e6eb;
+  --teal: #b5121b;
+  --teal-dark: #920e16;
+  --teal-soft: #fff0f1;
+  --gold: #efb4b8;
+  --correct: #218653;
+  --correct-bg: #eaf7ef;
+  --wrong: #c62828;
+  --wrong-bg: #fff0f0;
+  --shadow: 0 2px 10px rgba(28, 31, 39, .045);
+}
+body {
+  background: #f5f6f8;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+}
+.app { width: min(760px, calc(100% - 28px)); padding: calc(20px + env(safe-area-inset-top)) 0 calc(32px + env(safe-area-inset-bottom)); }
+.topline { margin-bottom: 24px; }
+.brand { gap: 10px; }
+.brand-mark { width: 46px; height: 46px; border-radius: 13px; object-fit: cover; background: #b5121b; box-shadow: none; }
+.brand-name { color: #24262d; font-size: 11px; letter-spacing: .08em; line-height: 1.3; }
+.brand-name span { color: var(--muted); font-size: 10px; letter-spacing: .02em; text-transform: none; font-weight: 600; }
+.edition { color: #8b8e97; font-size: 10px; font-weight: 800; letter-spacing: .08em; line-height: 1.4; }
+.hero { margin-bottom: 18px; }
+.eyebrow { color: var(--teal); letter-spacing: .07em; font-size: 10px; }
+.eyebrow::before { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); }
+h1, .section-head h2, .muscle-title, .question-text, .summary h2 { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; letter-spacing: -.025em; }
+h1 { max-width: 580px; margin: 8px 0 7px; font-size: clamp(29px, 6vw, 39px); line-height: 1.08; font-weight: 800; }
+.intro { color: #686d77; font-size: 14px; line-height: 1.5; }
+.panel { border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); }
+.setup, .quiz, .summary { padding: clamp(17px, 4vw, 25px); }
+.section-head { align-items: center; margin-bottom: 18px; }
+.section-head h2 { margin: 0 0 4px; font-size: 20px; font-weight: 800; }
+.section-head p { color: #777b84; font-size: 12px; line-height: 1.45; }
+.count-pill { background: #fff0f1; color: #a10f18; border-radius: 9px; padding: 7px 9px; font-size: 10px; }
+.fields { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.field label { color: #363943; font-size: 12px; letter-spacing: 0; margin-bottom: 7px; }
+select { min-height: 52px; border: 1px solid #dfe1e7; border-radius: 11px; background-color: #fff; color: #272a32; font-size: 14px; padding: 13px 42px 13px 13px; }
+select:focus-visible, button:focus-visible { outline: 3px solid rgba(181,18,27,.2); outline-offset: 2px; }
+.mode-note { margin: 13px 0 15px; padding: 11px 12px; border: 1px solid #f3d9db; border-left: 3px solid #c51c26; border-radius: 9px; background: #fff8f8; color: #666b75; font-size: 11px; line-height: 1.5; }
+.primary, .secondary, .quiet { border-radius: 11px; min-height: 48px; padding: 12px 17px; font-size: 14px; font-weight: 750; }
+.primary { background: #bd1721; box-shadow: none; color: white; }
+.primary:hover { background: #9f111a; transform: none; }
+.secondary { color: #a5101a; background: #fff0f1; }
+.quiet { color: #777b84; }
+.button-row { gap: 9px; }
+.button-row .primary { width: 100%; justify-content: center; }
+.personal-stats { margin: 16px 0 14px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.stats-summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 1px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: #343741; font-size: 12px; font-weight: 750; }
+.stats-summary::-webkit-details-marker { display: none; }
+.stats-summary::after { content: "+"; color: var(--teal); font-size: 18px; }
+.stats-details[open] .stats-summary::after { content: "−"; }
+.stats-summary span { margin-left: auto; margin-right: 4px; color: #8b8e97; font-size: 10px; font-weight: 500; }
+.personal-stats-head { margin: 10px 0; }
+.personal-stats-head h3 { font-size: 10px; color: #7a7e87; }
+.personal-stats-grid { gap: 7px; }
+.personal-stat { padding: 10px; border: 1px solid #ececf0; background: #fff; border-radius: 10px; }
+.personal-stat strong { color: #292c34; font-size: 19px; }
+.personal-stat span { font-size: 10px; }
+.personal-stats-note { font-size: 10px; }
+.quiz-top { margin-bottom: 11px; }
+.round-label { color: #a3131c; letter-spacing: .06em; font-size: 10px; }
+.round-label::before { background: #c61b25; }
+.progress-track { height: 5px; background: #eceef2; margin-bottom: 16px; }
+.progress-fill { background: #c51b25; }
+.stats { margin-bottom: 18px; gap: 6px; }
+.stat { border: 0; background: #f4f4f6; border-radius: 8px; padding: 7px 9px; font-size: 10px; }
+.stat strong { color: #292c34; }
+.muscle-kicker { color: #888c95; font-size: 11px; margin-bottom: 5px; }
+.muscle-title { font-size: clamp(23px, 5vw, 31px); font-weight: 800; margin-bottom: 4px; }
+.muscle-group { color: #b31822; font-size: 11px; margin-bottom: 17px; }
+.question-box { background: #fff4f4; border: 1px solid #f5dfe1; border-radius: 12px; padding: 15px; margin-bottom: 12px; }
+.question-label { color: #ad1821; font-size: 10px; letter-spacing: .07em; }
+.question-text { color: #282b33; font-size: 20px; line-height: 1.25; font-weight: 800; }
+.hint { color: #777b84; font-size: 11px; }
+.answer-area { border: 1px solid #e8e9ee; background: #fafafb; border-radius: 11px; padding: 12px; }
+.answer-area-head strong { font-size: 11px; color: #373a43; }
+.selection-status { color: #ad1821; font-size: 10px; }
+.answer-slot { min-height: 44px; border: 1px dashed #d3d5dc; border-radius: 8px; padding: 8px; }
+.slot-number { background: #ffe8e9; color: #a7111a; border-radius: 6px; }
+.slot-value { font-size: 10px; }
+.options { grid-template-columns: 1fr; gap: 7px; }
+.option { min-height: 49px; align-items: center; border: 1px solid #e5e6eb; border-radius: 10px; padding: 10px 11px; font-size: 12px; line-height: 1.4; box-shadow: none; }
+.option:hover:not(:disabled) { border-color: #d48a90; background: #fffafa; transform: none; }
+.option-letter { background: #f0f0f3; color: #646874; border-radius: 7px; width: 23px; height: 23px; flex-basis: 23px; }
+.option.selected { border-color: #c3212b; background: #fff0f1; box-shadow: inset 0 0 0 1px #c3212b; }
+.option.selected .option-letter { background: #bd1721; color: white; }
+.option.correct { border-color: #82c99b; background: #eaf7ef; }
+.option.incorrect { border-color: #e0a1a5; background: #fff0f0; }
+.option.missed { border-color: #e4c378; background: #fff9e8; }
+.feedback { border-radius: 10px; font-size: 12px; padding: 12px 13px; }
+.quiz-actions { margin-top: 15px; gap: 9px; }
+.quiz-actions .primary { min-width: 130px; }
+.quiz-actions .quiet { min-height: 42px; }
+.summary-mark { background: #fff0f1; color: #b5121b; border-radius: 13px; }
+.summary h2 { font-size: 25px; font-weight: 800; }
+.summary-sub { font-size: 13px; }
+.result-card { background: #fafafb; border-color: #e9e9ee; border-radius: 10px; }
+.mistake { background: #fff8f8; border-color: #f1d8da; border-radius: 9px; }
+.source-note { color: #a0a2a9; font-size: 10px; }
+@media (max-width: 650px) {
+  .app { width: calc(100% - 24px); padding-top: calc(16px + env(safe-area-inset-top)); }
+  .edition { max-width: 84px; }
+  .section-head { align-items: flex-start; }
+  .count-pill { margin-top: 2px; }
+  .fields { grid-template-columns: 1fr; }
+  .options { grid-template-columns: 1fr; }
+  .answer-slots { grid-template-columns: 1fr 1fr; }
+  .quiz-actions { align-items: stretch; flex-direction: column-reverse; }
+  .quiz-actions button { width: 100%; }
+  .result-grid { grid-template-columns: repeat(3,1fr); }
+}
+@media (max-width: 380px) {
+  .answer-slots { grid-template-columns: 1fr; }
+  .count-pill { max-width: 112px; white-space: normal; text-align: center; }
+}
+
+
+.options-title { margin: 15px 0 8px; color: #4a4d56; font-size: 12px; font-weight: 800; }
+.option-pager { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; padding:8px 0 2px; }
+.option-pager button { min-height:38px; padding:8px 12px; border:1px solid #e5e6eb; border-radius:9px; background:#fff; font-size:12px; }
+.option-pager button:disabled { opacity:.35; cursor:default; }
+.option-pager span { color:#747985; font-size:11px; font-weight:700; font-variant-numeric:tabular-nums; }
+.quiz .options-title { margin-top: 16px; }
+.setup .button-row { margin: 16px 0 2px; }
+.radar-panel { margin-top: 15px; padding: 14px; border: 1px solid #ececf0; border-radius: 12px; background: #fff; }
+.radar-panel h4 { margin: 0 0 4px; color: #30333b; font-size: 13px; font-weight: 850; }
+.radar-explain { margin: 0 0 8px; color: #858994; font-size: 10px; line-height: 1.45; }
+.radar-chart { width: min(100%, 360px); margin: 0 auto; }
+.radar-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.radar-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.radar-legend-item { display: flex; align-items: flex-start; gap: 8px; min-width: 0; padding: 8px 9px; border-radius: 8px; background: #f7f7f9; }
+.radar-legend-number { flex: 0 0 20px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 6px; background: #fff0f1; color: #a7111a; font-size: 10px; font-weight: 900; }
+.radar-legend-copy { min-width: 0; }
+.radar-legend-copy strong { display: block; color: #363943; font-size: 10px; line-height: 1.35; }
+.radar-legend-copy span { display: block; margin-top: 2px; color: #858994; font-size: 9px; line-height: 1.35; }
+@media (max-width: 380px) { .radar-legend { grid-template-columns: 1fr; } }
+
+
+/* Authentic anatomy atlas: red circle marks the numbered callout, not a drawn muscle contour. */
+.quiz-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(225px,285px); gap:18px; align-items:start; }
+.quiz-main { min-width:0; }
+.atlas-card { min-width:0; padding:13px; border:1px solid #ececf0; border-radius:12px; background:#fff; align-self:start; }
+.atlas-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:9px; }
+.atlas-card-head strong { display:block; color:#30333b; font-size:12px; font-weight:850; }
+.atlas-card-head span:not(.atlas-tag) { display:block; color:#828691; font-size:10px; line-height:1.35; margin-top:3px; }
+.atlas-tag { flex:0 0 auto; border-radius:7px; padding:5px 7px; background:#fff0f1; color:#a7111a; font-size:10px; font-weight:850; }
+.atlas-frame { height:min(430px,45vh); min-height:280px; display:flex; align-items:center; justify-content:center; overflow:hidden; background:#fff; border-radius:8px; }
+.atlas-picture { position:relative; height:100%; width:fit-content; max-width:100%; display:flex; justify-content:center; }
+.atlas-picture img { display:block; height:100%; width:auto; max-width:100%; object-fit:contain; }
+.atlas-markers { position:absolute; inset:0; pointer-events:none; }
+.atlas-marker { position:absolute; width:4.2%; aspect-ratio:1; transform:translate(-50%,-50%); border:2.5px solid #c51b25; border-radius:50%; background:rgba(255,255,255,.16); box-shadow:0 0 0 3px rgba(197,27,37,.16), 0 1px 5px rgba(80,0,0,.18); }
+.atlas-note { margin:9px 0 0; color:#777b84; font-size:10px; line-height:1.45; }
+.atlas-zoom { width:100%; min-height:38px; margin-top:9px; border:1px solid #f0cdd0; border-radius:8px; background:#fff7f7; color:#a7111a; font-size:12px; font-weight:800; cursor:pointer; }
+.atlas-zoom:disabled { opacity:.5; cursor:default; }
+.atlas-modal { position:fixed; inset:0; z-index:1000; display:none; align-items:center; justify-content:center; padding:12px; background:rgba(22,24,29,.82); }
+.atlas-modal.open { display:flex; }
+.atlas-modal-panel { width:min(760px,100%); height:min(92dvh,1000px); display:flex; flex-direction:column; padding:12px; border-radius:14px; background:#fff; }
+.atlas-modal-head { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 2px 10px; color:#30333b; font-size:13px; font-weight:850; }
+.atlas-modal-close { min-height:36px; padding:7px 12px; border:0; border-radius:8px; background:#fff0f1; color:#a7111a; font-weight:800; cursor:pointer; }
+.atlas-modal-frame { min-height:0; flex:1; display:flex; justify-content:center; overflow:auto; background:#fff; }
+.atlas-modal-picture { position:relative; width:fit-content; height:100%; max-width:100%; display:flex; justify-content:center; }
+.atlas-modal-picture img { display:block; height:100%; width:auto; max-width:100%; object-fit:contain; }
+.atlas-modal-note { flex:0 0 auto; margin:8px 2px 0; color:#777b84; font-size:11px; line-height:1.4; }
+@media (max-width:760px) {
+  .quiz-grid { grid-template-columns:1fr; gap:13px; }
+  .atlas-card { grid-column:1; grid-row:1; }
+  .quiz-main { grid-column:1; grid-row:2; }
+  .atlas-frame { height:min(370px,45vh); min-height:230px; }
+  .atlas-card { padding:11px; }
+  .atlas-modal { padding:6px; }
+  .atlas-modal-panel { width:100%; height:calc(100dvh - 12px); padding:10px; }
+  .atlas-modal-picture { width:100%; height:auto; max-height:100%; }
+  .atlas-modal-picture img { width:100%; height:auto; max-height:100%; }
+}
+
+
+.answer-slot {
+  width: 100%; text-align: left; color: var(--ink); cursor: pointer;
+  display: flex; align-items: flex-start; gap: 9px;
+  background: #fff; font: inherit; transition: border-color .15s, background .15s, box-shadow .15s;
+}
+.answer-slot.active { border: 1px solid #c3212b; background: #fff5f5; box-shadow: 0 0 0 2px rgba(195,33,43,.08); }
+.answer-slot:disabled { opacity: 1; cursor: default; }
+.answer-slot.correct { border: 1px solid #82c99b; background: #eaf7ef; }
+.answer-slot.incorrect { border: 1px solid #e0a1a5; background: #fff0f0; }
+.answer-slot.missed { border: 1px solid #e4c378; background: #fff9e8; }
+.slot-content { display: flex; flex-direction: column; min-width: 0; gap: 3px; flex: 1; }
+.slot-prompt { color: #a7111a; font-size: 11px; font-weight: 800; line-height: 1.3; }
+.slot-value { font-size: 11px; line-height: 1.35; }
+
+</style>
+
+<style>
+:root { --ink:#242a33; --muted:#707782; --paper:#f6f7f8; --card:#fff; --line:#e4e6ea; --teal:#b5121b; --teal-dark:#8f0f17; --teal-soft:#fff0f1; --gold:#df9a9e; --correct:#19734e; --correct-bg:#e8f5ed; --wrong:#b34242; --wrong-bg:#fff0ed; --shadow:0 6px 22px rgba(20,25,30,.045); }
+.brand-mark { background:#b5121b !important; color:#fff !important; }
+.eyebrow,.round-label,.muscle-group { color:#9c1018 !important; }
+.eyebrow::before,.round-label::before { background:#b5121b !important; }
+.primary { background:#b5121b !important; box-shadow:0 6px 14px rgba(181,18,27,.16) !important; }
+.primary:hover { background:#8f0f17 !important; }
+.secondary,.count-pill { color:#9c1018 !important; background:#fff0f1 !important; }
+.option.selected { border-color:#c92e37 !important; background:#fff1f2 !important; box-shadow:inset 0 0 0 1px #c92e37 !important; }
+.option.selected .option-letter { background:#b5121b !important; }
+.progress-fill { background:linear-gradient(90deg,#b5121b,#e36a71) !important; }
+.atlas-tag { background:#fff0f1 !important; color:#9c1018 !important; }
+.fields { grid-template-columns:1fr 1fr; }
+.fields .field select { min-height:46px; }
+@media (max-width:650px){ .fields{grid-template-columns:1fr;} }
+
+/* Compact answer slots: calm hierarchy, no repeated instructions */
+.answer-area { padding: 10px 11px; margin-bottom: 12px; background: #fff; }
+.answer-area-head { margin-bottom: 7px; }
+.answer-area-head strong { font-size: 12px; }
+.selection-status {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 34px; padding: 3px 8px; border-radius: 999px;
+  background: #fff0f1; color: #a7111a; font-size: 11px; font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.answer-slots { gap: 7px; }
+.answer-slot { min-height: 43px; padding: 8px 9px; gap: 8px; }
+.slot-content { gap: 2px; }
+.slot-prompt { color: #a7111a; font-size: 11px; line-height: 1.2; font-weight: 800; }
+.slot-value { color: #91959d; font-size: 11px; line-height: 1.25; }
+.slot-value.filled { color: #282b33; font-weight: 700; }
+.quiz .options-title { margin: 12px 0 7px; font-size: 11px; color: #777b84; font-weight: 700; }
+.question-box .hint { display: none !important; }
+
+</style>
+
+</head>
+<body>
+<main class="app">
+  <div class="topline">
+    <div class="brand"><img class="brand-mark" src="./icons/icon-192.png" alt="" /><div class="brand-name">АНАТОМИЯ<br><span>Тренажёр мышц</span></div></div>
+    <div class="edition">МЫШЦЫ<br>ЧЕЛОВЕКА</div>
+  </div>
+
+  <header class="hero">
+    <div class="eyebrow">Опорно-двигательный аппарат</div>
+    <h1>Мышцы человека</h1>
+    <p class="intro">Сначала выбери область тела, затем группу мышц или всю область целиком.</p>
+  </header>
+
+  <section class="panel setup" id="setup">
+    <div class="section-head">
+      <div><h2>Выбери тренировку</h2><p>Можно пройти отдельную группу, всю область тела или все мышцы человека.</p></div>
+      <div class="count-pill" id="muscleCount"></div>
+    </div>
+    <div class="fields">
+      <div class="field">
+        <label for="region">Область тела</label>
+        <select id="region">
+          <option value="all">Все мышцы человека</option>
+          <option value="upper" selected>Верхняя конечность</option>
+          <option value="lower">Нижняя конечность</option>
+          <option value="back">Спина</option>
+          <option value="chest">Грудь</option>
+          <option value="abdomen">Живот</option>
+          <option value="perineum">Промежность и тазовое дно</option>
+          <option value="neck">Шея</option>
+          <option value="head">Голова</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="groupSelect">Группа мышц</label>
+        <select id="groupSelect"><option value="__all">Вся верхняя конечность</option></select>
+      </div>
+    </div>
+    <div class="mode-note" id="modeNote">Для начала и прикрепления отметь все правильные места в списке. Для функции выбери один ответ.</div>
+    <div class="button-row"><button class="primary" id="startBtn">Начать тренировку <span aria-hidden="true">→</span></button></div>
+    <details class="personal-stats stats-details">
+      <summary class="stats-summary">Моя статистика <span>Посмотреть результаты</span></summary>
+      <div class="personal-stats-head"><h3>РЕЗУЛЬТАТЫ</h3><button class="quiet" id="clearStatsBtn" type="button">Сбросить</button></div>
+      <div class="personal-stats-grid">
+        <div class="personal-stat"><strong id="savedAttempts">0</strong><span>тренировок</span></div>
+        <div class="personal-stat"><strong id="savedAccuracy">—</strong><span>общая точность</span></div>
+        <div class="personal-stat"><strong id="savedAnswers">0</strong><span>ответов</span></div>
+      </div>
+      <p class="personal-stats-note" id="savedLastAttempt">Заверши первую тренировку — здесь появится история результатов. Данные хранятся только на этом устройстве.</p>
+      <div class="radar-panel">
+        <h4>Где чаще возникают ошибки</h4>
+        <p class="radar-explain">Чем дальше красная точка от центра, тем чаще ошибки в этой группе мышц. Учитываются начало, прикрепление и функция.</p>
+        <div class="radar-chart" id="radarChart" aria-label="Диаграмма ошибок по областям тела"></div>
+        <div class="radar-legend" id="radarLegend"></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel quiz hidden" id="quiz" aria-live="polite">
+    <div class="quiz-top"><div class="round-label" id="roundLabel">Тренировка</div><div class="progress-text" id="progressText">1 / 123</div></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="stats">
+      <div class="stat">Верно <strong id="correctStat">0</strong></div>
+      <div class="stat">Ошибки <strong id="wrongStat">0</strong></div>
+      <div class="stat">Точность <strong id="accuracyStat">—</strong></div>
+    </div>
+    <div class="muscle-kicker" id="muscleKicker">Мышца 1</div>
+    <h2 class="muscle-title" id="muscleTitle">Дельтовидная мышца</h2>
+    <div class="muscle-group" id="muscleGroup">Мышцы плечевого пояса</div>
+    <div class="quiz-grid">
+      <div class="quiz-main">
+    <div class="question-box">
+      <div class="question-label" id="questionLabel">Начало мышцы</div>
+      <div class="question-text" id="questionText">Где начинается эта мышца?</div>
+      <div class="hint" id="questionHint">Выбери все места начала.</div>
+    </div>
+    <div class="answer-area hidden" id="answerArea">
+      <div class="answer-area-head"><strong id="answerAreaTitle">Места начала</strong><span class="selection-status" id="selectionStatus">Заполнено 0 из 0</span></div>
+      <div class="answer-slots" id="answerSlots"></div>
+    </div>
+    <div class="options-title" id="optionsTitle">Выбери правильные варианты ниже</div>
+    <div class="options" id="options"></div>
+    <div class="option-pager hidden" id="optionPager">
+      <button class="quiet" id="prevOptionsBtn" type="button">← Назад</button>
+      <span id="optionsPageLabel">1 / 1</span>
+      <button class="quiet" id="nextOptionsBtn" type="button">Далее →</button>
+    </div>
+    <div class="feedback hidden" id="feedback"></div>
+    <div class="quiz-actions">
+      <button class="quiet" id="exitBtn">← К настройкам</button>
+      <button class="primary hidden" id="submitBtn" disabled>Ответить</button>
+      <button class="primary hidden" id="nextBtn">Далее →</button>
+    </div>
+      </div>
+      <aside class="atlas-card" id="atlasCard" aria-label="Анатомическое расположение мышцы">
+        <div class="atlas-card-head">
+          <div><strong>Анатомический атлас</strong><span id="atlasView">Схема верхней конечности</span></div>
+          <span class="atlas-tag" id="atlasNumber">№ 1</span>
+        </div>
+        <div class="atlas-frame">
+          <div class="atlas-picture" id="atlasPicture">
+            <img id="atlasImage" src="" alt="Анатомическая схема мышцы" />
+            <div class="atlas-markers" id="atlasMarkers" aria-hidden="true"></div>
+          </div>
+        </div>
+        <p class="atlas-note" id="atlasNote">Красным обведён номер на схеме; линия от номера указывает на нужную мышцу.</p>
+        <button class="atlas-zoom" id="atlasZoomBtn" type="button">Увеличить схему</button>
+      </aside>
+    </div>
+  </section>
+
+  <div class="atlas-modal" id="atlasModal" role="dialog" aria-modal="true" aria-label="Увеличенная анатомическая схема">
+    <div class="atlas-modal-panel">
+      <div class="atlas-modal-head"><span id="atlasModalTitle">Анатомическая схема</span><button class="atlas-modal-close" id="atlasModalClose" type="button">Закрыть</button></div>
+      <div class="atlas-modal-frame"><div class="atlas-modal-picture"><img id="atlasModalImage" src="" alt="" /><div class="atlas-markers" id="atlasModalMarkers" aria-hidden="true"></div></div></div>
+      <p class="atlas-modal-note" id="atlasModalNote"></p>
+    </div>
+  </div>
+
+  <section class="panel summary hidden" id="summary" aria-live="polite">
+    <div class="summary-mark">✓</div>
+    <h2 id="summaryTitle">Тренировка завершена</h2>
+    <p class="summary-sub" id="summarySub">Результаты тренировки.</p>
+    <div class="result-grid">
+      <div class="result-card"><div class="result-number" id="resultAccuracy">0%</div><div class="result-caption">Точность</div></div>
+      <div class="result-card"><div class="result-number" id="resultCorrect">0</div><div class="result-caption">Правильных ответов</div></div>
+      <div class="result-card"><div class="result-number" id="resultWrong">0</div><div class="result-caption">Ошибок</div></div>
+    </div>
+    <div id="mistakesWrap" class="hidden">
+      <div class="mistakes-title">Что стоит повторить</div>
+      <div class="mistake-list" id="mistakeList"></div>
+    </div>
+    <div class="button-row">
+      <button class="primary" id="retryBtn">Повторить тренировку</button>
+      <button class="secondary hidden" id="reviewBtn">Повторить ошибки</button>
+      <button class="quiet" id="summaryBackBtn">Изменить категорию</button>
+    </div>
+  </section>
+
+  <p class="source-note">Тренажёр по таблицам мышечной системы</p>
+</main>
+
+<script>
+const musclesRaw = [{"name":"Дельтовидная мышца","group":"Мышцы плечевого пояса","bucket":"upper","origin":"Акромиальный конец ключицы, акромион, ость лопатки","insertion":"Дельтовидная бугристость плечевой кости","function":"При сокращении всей мышцы рука отводится до горизонтального уровня; передняя часть мышцы сгибает плечо, задняя часть разгибает плечо.","region":"upper","groupKey":"Мышцы плечевого пояса"},{"name":"Надостная мышца","group":"Мышцы плечевого пояса","bucket":"upper","origin":"Надостная ямка лопатки, надостная фасция","insertion":"Большой бугорок плечевой кости, капсула плечевого сустава","function":"Отводит плечо, оттягивает капсулу плечевого сустава.","region":"upper","groupKey":"Мышцы плечевого пояса"},{"name":"Подостная мышца","group":"Мышцы плечевого пояса","bucket":"upper","origin":"Подостная ямка лопатки, подостная фасция","insertion":"Большой бугорок плечевой кости","function":"Поворачивает плечо кнаружи.","region":"upper","groupKey":"Мышцы плечевого пояса"},{"name":"Малая круглая мышца","group":"Мышцы плечевого пояса","bucket":"upper","origin":"Латеральный край лопатки, подостная фасция","insertion":"Большой бугорок плечевой кости","function":"Поворачивает плечо кнаружи.","region":"upper","groupKey":"Мышцы плечевого пояса"},{"name":"Большая круглая мышца","group":"Мышцы плечевого пояса","bucket":"upper","origin":"Нижний угол лопатки, подостная фасция","insertion":"Гребень малого бугорка плечевой кости","function":"Разгибает плечо, поворачивает его кнутри.","region":"upper","groupKey":"Мышцы плечевого пояса"},{"name":"Подлопаточная мышца","group":"Мышцы плечевого пояса","bucket":"upper","origin":"Реберная поверхность лопатки","insertion":"Малый бугорок плечевой кости","function":"Поворачивает плечо внутрь и приводит его к туловищу.","region":"upper","groupKey":"Мышцы плечевого пояса"},{"name":"Клювовидно-плечевая мышца","group":"Мышцы плеча · передняя группа","bucket":"upper","origin":"Клювовидный отросток лопатки","insertion":"Плечевая кость ниже гребня малого бугорка","function":"Сгибает плечо, приводит плечо.","region":"upper","groupKey":"Мышцы плеча · передняя группа"},{"name":"Двуглавая мышца плеча","group":"Мышцы плеча · передняя группа","bucket":"upper","origin":"Надсуставной бугорок лопатки, клювовидный отросток лопатки","insertion":"Бугристость лучевой кости","function":"Сгибает и супинирует предплечье, сгибает плечо.","region":"upper","groupKey":"Мышцы плеча · передняя группа","originParts":["Надсуставной бугорок лопатки","Клювовидный отросток лопатки"],"originPrompts":["Длинная головка двуглавой мышцы плеча — место начала","Короткая головка двуглавой мышцы плеча — место начала"],"insertionParts":["Бугристость лучевой кости"],"insertionPrompts":["Дистальное сухожилие двуглавой мышцы плеча — место прикрепления"]},{"name":"Плечевая мышца","group":"Мышцы плеча · передняя группа","bucket":"upper","origin":"Плечевая кость дистальнее дельтовидной бугристости","insertion":"Бугристость локтевой кости","function":"Сгибает предплечье.","region":"upper","groupKey":"Мышцы плеча · передняя группа"},{"name":"Трехглавая мышца плеча","group":"Мышцы плеча · задняя группа","bucket":"upper","origin":"Подсуставной бугорок лопатки, задняя поверхность тела плечевой кости","insertion":"Локтевой отросток локтевой кости","function":"Разгибает предплечье. Длинная головка разгибает и приводит плечо.","region":"upper","groupKey":"Мышцы плеча · задняя группа","originParts":["Подсуставной бугорок лопатки","Задняя поверхность тела плечевой кости"],"originPrompts":["Длинная головка трёхглавой мышцы плеча — место начала","Медиальная и латеральная головки трёхглавой мышцы плеча — место начала"],"insertionParts":["Локтевой отросток локтевой кости"],"insertionPrompts":["Общее сухожилие трёхглавой мышцы плеча — место прикрепления"]},{"name":"Локтевая мышца","group":"Мышцы плеча · задняя группа","bucket":"upper","origin":"Латеральный надмыщелок плечевой кости","insertion":"Локтевой отросток, задняя поверхность локтевой кости","function":"Разгибает предплечье.","region":"upper","groupKey":"Мышцы плеча · задняя группа"},{"name":"Плечелучевая мышца","group":"Предплечье · передняя группа · первый слой","bucket":"upper","origin":"Латеральный надмыщелковый гребень плечевой кости, латеральная межмышечная перегородка плеча","insertion":"Лучевая кость над шиловидным отростком","function":"Сгибает предплечье, устанавливает предплечье в положение между пронацией и супинацией.","region":"upper","groupKey":"Предплечье · передняя группа · первый слой"},{"name":"Круглый пронатор","group":"Предплечье · передняя группа · первый слой","bucket":"upper","origin":"Медиальный надмыщелок плечевой кости, венечный отросток локтевой кости","insertion":"Латеральная поверхность лучевой кости","function":"Пронирует и сгибает предплечье.","region":"upper","groupKey":"Предплечье · передняя группа · первый слой"},{"name":"Лучевой сгибатель запястья","group":"Предплечье · передняя группа · первый слой","bucket":"upper","origin":"Медиальный надмыщелок плечевой кости, медиальная межмышечная перегородка плеча, фасция предплечья","insertion":"Ладонная поверхность основания II–III пястных костей","function":"Сгибает запястье и отводит кисть, сгибает предплечье.","region":"upper","groupKey":"Предплечье · передняя группа · первый слой"},{"name":"Длинная ладонная мышца","group":"Предплечье · передняя группа · первый слой","bucket":"upper","origin":"Медиальный надмыщелок плечевой кости, медиальная межмышечная перегородка плеча","insertion":"Ладонный апоневроз","function":"Натягивает ладонный апоневроз, сгибает кисть и предплечье.","region":"upper","groupKey":"Предплечье · передняя группа · первый слой"},{"name":"Локтевой сгибатель запястья","group":"Предплечье · передняя группа · первый слой","bucket":"upper","origin":"Медиальный надмыщелок плечевой кости, медиальная межмышечная перегородка плеча, локтевой отросток локтевой кости, фасция предплечья","insertion":"Гороховидная и крючковидная кости, основание V пястной кости","function":"Сгибает запястье и приводит кисть, сгибает предплечье.","region":"upper","groupKey":"Предплечье · передняя группа · первый слой"},{"name":"Поверхностный сгибатель пальцев","group":"Предплечье · передняя группа · второй слой","bucket":"upper","origin":"Медиальный надмыщелок плечевой кости, венечный отросток локтевой кости, передний край лучевой кости, фасция предплечья","insertion":"Ладонная поверхность средних фаланг II–V пальцев","function":"Сгибает средние фаланги II–V пальцев кисти. Сгибает предплечье.","region":"upper","groupKey":"Предплечье · передняя группа · второй слой"},{"name":"Глубокий сгибатель пальцев","group":"Предплечье · передняя группа · третий слой","bucket":"upper","origin":"Передняя поверхность локтевой кости, межкостная перепонка предплечья","insertion":"Дистальные фаланги II–V пальцев","function":"Сгибает дистальные фаланги II–V пальцев.","region":"upper","groupKey":"Предплечье · передняя группа · третий слой"},{"name":"Длинный сгибатель большого пальца кисти","group":"Предплечье · передняя группа · третий слой","bucket":"upper","origin":"Передняя поверхность локтевой кости, межкостная перепонка предплечья","insertion":"Ладонная поверхность дистальной фаланги большого пальца","function":"Сгибает большой палец и кисть.","region":"upper","groupKey":"Предплечье · передняя группа · третий слой"},{"name":"Квадратный пронатор","group":"Предплечье · передняя группа · четвертый слой","bucket":"upper","origin":"Передний край и передняя медиальная поверхность локтевой кости","insertion":"Передняя поверхность нижней четверти лучевой кости","function":"Пронирует предплечье и кисть.","region":"upper","groupKey":"Предплечье · передняя группа · четвертый слой"},{"name":"Длинный лучевой разгибатель запястья","group":"Предплечье · задняя группа · поверхностный слой","bucket":"upper","origin":"Латеральный надмыщелковый гребень плечевой кости, латеральная межмышечная перегородка плеча","insertion":"Тыльная поверхность основания II пястной кости","function":"Разгибает и отводит кисть, сгибает предплечье.","region":"upper","groupKey":"Предплечье · задняя группа · поверхностный слой"},{"name":"Короткий лучевой разгибатель запястья","group":"Предплечье · задняя группа · поверхностный слой","bucket":"upper","origin":"Латеральный надмыщелок плечевой кости, фасция предплечья","insertion":"Тыльная поверхность основания III пястной кости","function":"Разгибает и отводит кисть.","region":"upper","groupKey":"Предплечье · задняя группа · поверхностный слой"},{"name":"Разгибатель пальцев","group":"Предплечье · задняя группа · поверхностный слой","bucket":"upper","origin":"Латеральный надмыщелок плечевой кости, фасция предплечья","insertion":"Тыльная поверхность средних и дистальных фаланг II–V пальцев","function":"Разгибает II–V пальцы, разгибает кисть.","region":"upper","groupKey":"Предплечье · задняя группа · поверхностный слой"},{"name":"Разгибатель мизинца","group":"Предплечье · задняя группа · поверхностный слой","bucket":"upper","origin":"Латеральный надмыщелок плечевой кости, фасция предплечья","insertion":"Тыльная поверхность средней и дистальной фаланг мизинца","function":"Разгибает мизинец.","region":"upper","groupKey":"Предплечье · задняя группа · поверхностный слой"},{"name":"Локтевой разгибатель запястья","group":"Предплечье · задняя группа · поверхностный слой","bucket":"upper","origin":"Латеральный надмыщелок плечевой кости, фасция предплечья","insertion":"Тыльная поверхность основания V пястной кости","function":"Разгибает и приводит кисть.","region":"upper","groupKey":"Предплечье · задняя группа · поверхностный слой"},{"name":"Супинатор","group":"Предплечье · задняя группа · глубокий слой","bucket":"upper","origin":"Латеральный надмыщелок плечевой кости, локтевая кость","insertion":"Проксимальная треть латеральной поверхности лучевой кости","function":"Супинирует предплечье.","region":"upper","groupKey":"Предплечье · задняя группа · глубокий слой"},{"name":"Длинная мышца, отводящая большой палец кисти","group":"Предплечье · задняя группа · глубокий слой","bucket":"upper","origin":"Задняя поверхность локтевой и лучевой костей, межкостная перепонка предплечья","insertion":"Тыльная поверхность основания I пястной кости","function":"Отводит большой палец и кисть.","region":"upper","groupKey":"Предплечье · задняя группа · глубокий слой"},{"name":"Короткий разгибатель большого пальца кисти","group":"Предплечье · задняя группа · глубокий слой","bucket":"upper","origin":"Задняя поверхность лучевой кости, межкостная перепонка предплечья","insertion":"Тыльная поверхность основания проксимальной фаланги большого пальца","function":"Разгибает проксимальную фалангу большого пальца.","region":"upper","groupKey":"Предплечье · задняя группа · глубокий слой"},{"name":"Длинный разгибатель большого пальца кисти","group":"Предплечье · задняя группа · глубокий слой","bucket":"upper","origin":"Задняя поверхность локтевой кости, межкостная перепонка предплечья","insertion":"Тыльная поверхность основания дистальной фаланги большого пальца","function":"Разгибает большой палец.","region":"upper","groupKey":"Предплечье · задняя группа · глубокий слой"},{"name":"Разгибатель указательного пальца","group":"Предплечье · задняя группа · глубокий слой","bucket":"upper","origin":"Задняя поверхность локтевой кости, межкостная перепонка предплечья","insertion":"Тыльная поверхность проксимальной фаланги указательного пальца","function":"Разгибает указательный палец.","region":"upper","groupKey":"Предплечье · задняя группа · глубокий слой"},{"name":"Короткая мышца, отводящая большой палец кисти","group":"Мышцы кисти · возвышение большого пальца","bucket":"upper","origin":"Ладьевидная кость, кость-трапеция, удерживатель сгибателей","insertion":"Латеральный край основания проксимальной фаланги большого пальца","function":"Отводит большой палец.","region":"upper","groupKey":"Мышцы кисти · возвышение большого пальца"},{"name":"Короткий сгибатель большого пальца кисти","group":"Мышцы кисти · возвышение большого пальца","bucket":"upper","origin":"Кость-трапеция, трапециевидная кость, удерживатель сгибателей, II пястная кость","insertion":"Передняя поверхность основания проксимальной фаланги большого пальца","function":"Сгибает большой палец.","region":"upper","groupKey":"Мышцы кисти · возвышение большого пальца"},{"name":"Мышца, противопоставляющая большой палец кисти","group":"Мышцы кисти · возвышение большого пальца","bucket":"upper","origin":"Кость-трапеция, удерживатель сгибателей","insertion":"Латеральный край и передняя поверхность I пястной кости","function":"Противопоставляет большой палец мизинцу и всем остальным пальцам кисти.","region":"upper","groupKey":"Мышцы кисти · возвышение большого пальца"},{"name":"Мышца, приводящая большой палец кисти","group":"Мышцы кисти · возвышение большого пальца","bucket":"upper","origin":"Головчатая кость, основание и передние поверхности II и III пястных костей","insertion":"Основание проксимальной фаланги большого пальца","function":"Приводит большой палец.","region":"upper","groupKey":"Мышцы кисти · возвышение большого пальца"},{"name":"Короткая ладонная мышца","group":"Мышцы кисти · возвышение мизинца","bucket":"upper","origin":"Удерживатель сгибателей","insertion":"Кожа медиального края кисти","function":"Сморщивает кожу в области возвышения мизинца.","region":"upper","groupKey":"Мышцы кисти · возвышение мизинца"},{"name":"Мышца, отводящая мизинец","group":"Мышцы кисти · возвышение мизинца","bucket":"upper","origin":"Удерживатель сгибателей, гороховидная кость","insertion":"Медиальный край основания проксимальной фаланги мизинца","function":"Отводит мизинец.","region":"upper","groupKey":"Мышцы кисти · возвышение мизинца"},{"name":"Короткий сгибатель мизинца","group":"Мышцы кисти · возвышение мизинца","bucket":"upper","origin":"Крючок крючковидной кости, удерживатель сгибателей","insertion":"Ладонная поверхность проксимальной фаланги мизинца","function":"Сгибает мизинец.","region":"upper","groupKey":"Мышцы кисти · возвышение мизинца"},{"name":"Мышца, противопоставляющая мизинец","group":"Мышцы кисти · возвышение мизинца","bucket":"upper","origin":"Удерживатель сгибателей, крючок крючковидной кости","insertion":"Медиальный край и передняя поверхность V пястной кости","function":"Противопоставляет мизинец большому пальцу.","region":"upper","groupKey":"Мышцы кисти · возвышение мизинца"},{"name":"Червеобразные мышцы","group":"Мышцы кисти · средняя группа","bucket":"upper","origin":"Сухожилия глубокого сгибателя пальцев","insertion":"Тыльная поверхность проксимальных фаланг II–V пальцев","function":"Сгибают проксимальную, разгибают среднюю и дистальную фаланги II–V пальцев.","region":"upper","groupKey":"Мышцы кисти · средняя группа"},{"name":"Ладонные межкостные мышцы","group":"Мышцы кисти · средняя группа","bucket":"upper","origin":"Медиальный край II, латеральный край IV и V пястных костей","insertion":"Тыльная поверхность проксимальных фаланг II, IV, V пальцев","function":"Приводят II, IV и V пальцы к III пальцу.","region":"upper","groupKey":"Мышцы кисти · средняя группа"},{"name":"Тыльные межкостные мышцы","group":"Мышцы кисти · средняя группа","bucket":"upper","origin":"Обращенные друг к другу стороны I–V пястных костей","insertion":"Тыльная поверхность проксимальных фаланг II, III, IV пальцев","function":"Отводят II, IV и V пальцы от III пальца.","region":"upper","groupKey":"Мышцы кисти · средняя группа"},{"name":"Трапециевидная мышца","region":"back","bucket":"back","group":"Поверхностные мышцы спины · первый слой","groupKey":"Поверхностные мышцы спины · первый слой","originParts":["Наружный затылочный выступ","Верхняя выйная линия","Выйная связка","Остистые отростки VII шейного и грудных позвонков","Надостистая связка"],"insertionParts":["Акромиальный конец ключицы","Акромион","Ость лопатки"],"function":"Приближает лопатку к позвоночнику, поворачивает лопатку вокруг сагиттальной оси; при двустороннем сокращении наклоняет голову кзади и разгибает шейную часть позвоночника.","atlas":{"fig":122,"label":1,"note":null}},{"name":"Широчайшая мышца спины","region":"back","bucket":"back","group":"Поверхностные мышцы спины · первый слой","groupKey":"Поверхностные мышцы спины · первый слой","originParts":["Остистые отростки шести нижних грудных и всех поясничных позвонков","Дорсальная поверхность крестца","Наружная губа подвздошного гребня","IX–XII рёбра"],"insertionParts":["Гребень малого бугорка плечевой кости"],"function":"Приводит плечо, тянет плечо кзади, пронирует плечо. При фиксированных руках подтягивает к ним туловище.","atlas":{"fig":122,"label":8,"note":null}},{"name":"Большая ромбовидная мышца","region":"back","bucket":"back","group":"Поверхностные мышцы спины · второй слой","groupKey":"Поверхностные мышцы спины · второй слой","originParts":["Остистые отростки I–V грудных позвонков"],"insertionParts":["Медиальный край лопатки ниже её ости"],"function":"Тянет лопатку к позвоночнику и кверху, прижимает лопатку к грудной клетке.","atlas":{"fig":123,"label":6,"note":null}},{"name":"Малая ромбовидная мышца","region":"back","bucket":"back","group":"Поверхностные мышцы спины · второй слой","groupKey":"Поверхностные мышцы спины · второй слой","originParts":["Остистые отростки VI–VII шейных позвонков"],"insertionParts":["Медиальный край лопатки выше её ости"],"function":"Тянет лопатку к позвоночнику и кверху, прижимает лопатку к грудной клетке.","atlas":{"fig":123,"label":5,"note":null}},{"name":"Мышца, поднимающая лопатку","region":"back","bucket":"back","group":"Поверхностные мышцы спины · второй слой","groupKey":"Поверхностные мышцы спины · второй слой","originParts":["Поперечные отростки I–IV шейных позвонков"],"insertionParts":["Верхний угол лопатки"],"function":"Поднимает верхний угол лопатки и смещает его в медиальном направлении.","atlas":{"fig":123,"label":4,"note":null}},{"name":"Верхняя задняя зубчатая мышца","region":"back","bucket":"back","group":"Поверхностные мышцы спины · второй слой","groupKey":"Поверхностные мышцы спины · второй слой","originParts":["Остистые отростки VI–VII шейных и I–II грудных позвонков"],"insertionParts":["II–V рёбра кнаружи от их углов"],"function":"Поднимает II–V рёбра, участвует в акте вдоха.","atlas":{"fig":124,"label":4,"note":null}},{"name":"Нижняя задняя зубчатая мышца","region":"back","bucket":"back","group":"Поверхностные мышцы спины · второй слой","groupKey":"Поверхностные мышцы спины · второй слой","originParts":["Остистые отростки XI–XII грудных и I–II поясничных позвонков"],"insertionParts":["Нижний край IX–XII рёбер"],"function":"Опускает IX–XII рёбра, участвует в акте выдоха.","atlas":{"fig":124,"label":14,"note":null}},{"name":"Ременная мышца головы","region":"back","bucket":"back","group":"Глубокие мышцы спины · поверхностный слой","groupKey":"Глубокие мышцы спины · поверхностный слой","originParts":["Нижняя часть выйной связки","Остистые отростки VII шейного и III–IV верхних грудных позвонков"],"insertionParts":["Верхняя выйная линия","Сосцевидный отросток височной кости"],"function":"Поворачивает и наклоняет голову в свою сторону.","atlas":{"fig":123,"label":2,"note":null}},{"name":"Ременная мышца шеи","region":"back","bucket":"back","group":"Глубокие мышцы спины · поверхностный слой","groupKey":"Глубокие мышцы спины · поверхностный слой","originParts":["Остистые отростки III–IV грудных позвонков"],"insertionParts":["Поперечные отростки II–III шейных позвонков"],"function":"Поворачивает шейную часть позвоночника в свою сторону; при двустороннем сокращении разгибает шейную часть позвоночника.","atlas":{"fig":123,"label":3,"note":null}},{"name":"Мышца, выпрямляющая позвоночник","region":"back","bucket":"back","group":"Глубокие мышцы спины · поверхностный слой","groupKey":"Глубокие мышцы спины · поверхностный слой","originParts":["Дорсальная поверхность крестца","Наружная губа подвздошного гребня","Остистые отростки поясничных и нижних грудных позвонков","Пояснично-грудная фасция"],"insertionParts":["Поперечные отростки поясничных, грудных и шейных позвонков","Углы II–XII рёбер и сосцевидный отросток височной кости","Остистые отростки грудных и шейных позвонков"],"function":"Удерживает тело в вертикальном положении, разгибает позвоночник.","insertionPrompts":["Подвздошно-рёберная мышца — место прикрепления","Длиннейшая мышца — место прикрепления","Остистая мышца — место прикрепления"],"atlas":{"fig":124,"label":[6,7,8],"note":"На рисунке отмечены три части мышцы, выпрямляющей позвоночник."}},{"name":"Поперечно-остистая мышца","region":"back","bucket":"back","group":"Глубокие мышцы спины · средний слой","groupKey":"Глубокие мышцы спины · средний слой","originParts":["Поперечные отростки позвонков"],"insertionParts":["Остистые отростки вышележащих позвонков"],"function":"Разгибает соответствующий отдел позвоночника при двустороннем сокращении; при одностороннем наклоняет позвоночник в свою сторону.","atlas":{"fig":125,"label":[5,6,7,12],"note":"На рисунке показаны полуостистые и многораздельные мышцы — части поперечно-остистой группы."}},{"name":"Межостистые мышцы","region":"back","bucket":"back","group":"Глубокие мышцы спины · глубокий слой","groupKey":"Глубокие мышцы спины · глубокий слой","originParts":["Остистые отростки позвонков"],"insertionParts":["Остистые отростки вышележащих позвонков"],"function":"Разгибают позвоночник.","atlas":{"fig":125,"label":22,"note":null}},{"name":"Межпоперечные мышцы","region":"back","bucket":"back","group":"Глубокие мышцы спины · глубокий слой","groupKey":"Глубокие мышцы спины · глубокий слой","originParts":["Поперечные отростки позвонков"],"insertionParts":["Поперечные отростки вышележащих позвонков"],"function":"Наклоняют позвоночник в свою сторону.","atlas":{"fig":125,"label":9,"note":null}},{"name":"Большая задняя прямая мышца головы","region":"back","bucket":"back","group":"Подзатылочные мышцы","groupKey":"Подзатылочные мышцы","originParts":["Остистый отросток II шейного позвонка"],"insertionParts":["Затылочная кость под нижней выйной линией"],"function":"Поворачивает голову, наклоняет голову в свою сторону.","atlas":{"fig":125,"label":3,"note":null}},{"name":"Малая задняя прямая мышца головы","region":"back","bucket":"back","group":"Подзатылочные мышцы","groupKey":"Подзатылочные мышцы","originParts":["Задний бугорок атланта"],"insertionParts":["Затылочная кость под нижней выйной линией"],"function":"Запрокидывает и наклоняет голову в свою сторону.","atlas":{"fig":125,"label":1,"note":null}},{"name":"Верхняя косая мышца головы","region":"back","bucket":"back","group":"Подзатылочные мышцы","groupKey":"Подзатылочные мышцы","originParts":["Поперечный отросток атланта"],"insertionParts":["Затылочная кость под нижней выйной линией"],"function":"Наклоняет голову кзади при двустороннем сокращении; при одностороннем наклоняет голову в свою сторону.","atlas":{"fig":125,"label":2,"note":null}},{"name":"Нижняя косая мышца головы","region":"back","bucket":"back","group":"Подзатылочные мышцы","groupKey":"Подзатылочные мышцы","originParts":["Остистый отросток осевого позвонка"],"insertionParts":["Поперечный отросток атланта"],"function":"Поворачивает голову в свою сторону.","atlas":{"fig":125,"label":4,"note":null}},{"name":"Большая грудная мышца","region":"chest","bucket":"chest","group":"Поверхностные мышцы груди","groupKey":"Поверхностные мышцы груди","originParts":["Медиальная половина ключицы","Рукоятка грудины","Хрящи II–VII рёбер","Передняя стенка влагалища прямой мышцы живота"],"insertionParts":["Гребень большого бугорка плечевой кости"],"function":"Приводит плечо к туловищу, опускает поднятое плечо. При фиксированных верхних конечностях приподнимает рёбра, участвует в акте вдоха.","atlas":{"fig":127,"label":1,"note":null}},{"name":"Малая грудная мышца","region":"chest","bucket":"chest","group":"Поверхностные мышцы груди","groupKey":"Поверхностные мышцы груди","originParts":["III–V рёбра"],"insertionParts":["Клювовидный отросток лопатки"],"function":"Тянет лопатку вниз и вперёд; при укреплённом плечевом поясе поднимает рёбра.","atlas":{"fig":129,"label":1,"note":null}},{"name":"Подключичная мышца","region":"chest","bucket":"chest","group":"Поверхностные мышцы груди","groupKey":"Поверхностные мышцы груди","originParts":["Хрящ I ребра"],"insertionParts":["Акромиальный конец ключицы"],"function":"Тянет ключицу вниз и медиально.","atlas":{"fig":129,"label":2,"note":null}},{"name":"Передняя зубчатая мышца","region":"chest","bucket":"chest","group":"Поверхностные мышцы груди","groupKey":"Поверхностные мышцы груди","originParts":["I–IX рёбра"],"insertionParts":["Медиальный край и нижний угол лопатки"],"function":"Тянет лопатку вниз и латерально.","atlas":{"fig":130,"label":7,"note":null}},{"name":"Наружные межрёберные мышцы","region":"chest","bucket":"chest","group":"Глубокие мышцы груди","groupKey":"Глубокие мышцы груди","originParts":["Нижний край вышележащих рёбер"],"insertionParts":["Верхний край нижележащих рёбер"],"function":"Поднимают рёбра.","atlas":{"fig":129,"label":10,"note":null}},{"name":"Внутренние межрёберные мышцы","region":"chest","bucket":"chest","group":"Глубокие мышцы груди","groupKey":"Глубокие мышцы груди","originParts":["Верхний край нижележащих рёбер"],"insertionParts":["Нижний край вышележащих рёбер"],"function":"Опускают рёбра.","atlas":{"fig":129,"label":11,"note":null}},{"name":"Подрёберные мышцы","region":"chest","bucket":"chest","group":"Глубокие мышцы груди","groupKey":"Глубокие мышцы груди","originParts":["X–XII рёбра возле их углов, внутренняя поверхность"],"insertionParts":["Внутренняя поверхность вышележащих рёбер"],"function":"Опускают рёбра.","atlas":{"fig":129,"label":null,"note":"Схема глубоких мышц грудной стенки."}},{"name":"Поперечная мышца груди","region":"chest","bucket":"chest","group":"Глубокие мышцы груди","groupKey":"Глубокие мышцы груди","originParts":["Мечевидный отросток и край нижней части грудины, внутренняя поверхность"],"insertionParts":["II–VI рёбра в местах соединения костной части и рёберного хряща"],"function":"Опускает рёбра.","atlas":{"fig":129,"label":null,"note":"Схема глубоких мышц грудной стенки."}},{"name":"Мышцы, поднимающие рёбра","region":"chest","bucket":"chest","group":"Глубокие мышцы груди","groupKey":"Глубокие мышцы груди","originParts":["Поперечные отростки VII шейного и I–II грудных позвонков"],"insertionParts":["Угол близлежащего ребра"],"function":"Поднимают рёбра.","atlas":{"fig":125,"label":8,"note":null}},{"name":"Наружная косая мышца живота","region":"abdomen","bucket":"abdomen","group":"Мышцы боковых стенок живота","groupKey":"Мышцы боковых стенок живота","originParts":["Наружная поверхность V–XII рёбер"],"insertionParts":["Наружная губа подвздошного гребня","Лобковый симфиз","Белая линия живота"],"function":"Поворачивает туловище в противоположную сторону; при двустороннем сокращении опускает рёбра и сгибает позвоночник.","atlas":{"fig":127,"label":5,"note":null}},{"name":"Внутренняя косая мышца живота","region":"abdomen","bucket":"abdomen","group":"Мышцы боковых стенок живота","groupKey":"Мышцы боковых стенок живота","originParts":["Промежуточная линия подвздошного гребня","Паховая связка","Пояснично-грудная фасция"],"insertionParts":["Хрящи нижних рёбер","Белая линия живота"],"function":"Поворачивает туловище в свою сторону; при двустороннем сокращении опускает рёбра и сгибает позвоночник.","atlas":{"fig":132,"label":8,"note":null}},{"name":"Поперечная мышца живота","region":"abdomen","bucket":"abdomen","group":"Мышцы боковых стенок живота","groupKey":"Мышцы боковых стенок живота","originParts":["Внутренняя поверхность VI–XII рёбер","Внутренняя губа подвздошного гребня","Пояснично-грудная фасция","Латеральная часть паховой связки"],"insertionParts":["Белая линия живота"],"function":"При двустороннем сокращении уменьшает размеры брюшной полости.","atlas":{"fig":132,"label":9,"note":null}},{"name":"Прямая мышца живота","region":"abdomen","bucket":"abdomen","group":"Мышцы передней стенки живота","groupKey":"Мышцы передней стенки живота","originParts":["Лобковый гребень","Лобковый симфиз"],"insertionParts":["Хрящи V–VII рёбер","Мечевидный отросток грудины"],"function":"Тянет рёбра и грудину вниз, сгибает позвоночник. При фиксированной грудной клетке поднимает таз.","atlas":{"fig":128,"label":10,"note":null}},{"name":"Пирамидальная мышца","region":"abdomen","bucket":"abdomen","group":"Мышцы передней стенки живота","groupKey":"Мышцы передней стенки живота","originParts":["Лобковый гребень"],"insertionParts":["Белая линия живота"],"function":"Натягивает белую линию живота.","atlas":{"fig":128,"label":13,"note":null}},{"name":"Квадратная мышца поясницы","region":"abdomen","bucket":"abdomen","group":"Мышцы задней стенки живота","groupKey":"Мышцы задней стенки живота","originParts":["Подвздошный гребень","Поперечные отростки нижних поясничных позвонков"],"insertionParts":["XII ребро","Поперечные отростки I–IV поясничных позвонков"],"function":"При одностороннем сокращении наклоняет позвоночник в свою сторону; при двустороннем удерживает позвоночник в вертикальном положении.","atlas":{"fig":132,"label":12,"note":null}},{"name":"Поверхностная поперечная мышца промежности","region":"perineum","bucket":"perineum","group":"Поверхностные мышцы мочеполовой диафрагмы","groupKey":"Поверхностные мышцы мочеполовой диафрагмы","originParts":["Седалищный бугор"],"insertionParts":["Сухожильный центр промежности"],"function":"Фиксирует сухожильный центр промежности.","atlas":{"fig":136,"label":5,"note":null}},{"name":"Седалищно-пещеристая мышца","region":"perineum","bucket":"perineum","group":"Поверхностные мышцы мочеполовой диафрагмы","groupKey":"Поверхностные мышцы мочеполовой диафрагмы","originParts":["Ветвь седалищной кости"],"insertionParts":["Пещеристое тело полового члена (клитора)"],"function":"Способствует эрекции.","atlas":{"fig":136,"label":1,"note":null}},{"name":"Луковично-губчатая мышца","region":"perineum","bucket":"perineum","group":"Поверхностные мышцы мочеполовой диафрагмы","groupKey":"Поверхностные мышцы мочеполовой диафрагмы","originParts":["Луковица полового члена. Окружает луковицу полового члена и его губчатое тело. Окружает вход во влагалище"],"insertionParts":["Губчатое тело полового члена; обе мышцы срастаются по средней линии, образуя шов"],"function":"Сжимает мочеиспускательный канал, способствует выделению мочи и семени; сжимает отверстие влагалища.","atlas":{"fig":136,"label":14,"note":null}},{"name":"Глубокая поперечная мышца промежности","region":"perineum","bucket":"perineum","group":"Глубокие мышцы мочеполовой диафрагмы","groupKey":"Глубокие мышцы мочеполовой диафрагмы","originParts":["Ветвь седалищной кости"],"insertionParts":["Пучки обеих мышц перекрещиваются, образуя сухожильный центр промежности"],"function":"Укрепляет сухожильный центр промежности.","atlas":{"fig":136,"label":3,"note":null}},{"name":"Наружный сфинктер мочеиспускательного канала","region":"perineum","bucket":"perineum","group":"Глубокие мышцы мочеполовой диафрагмы","groupKey":"Глубокие мышцы мочеполовой диафрагмы","originParts":["Циркулярные пучки, окружающие мочеиспускательный канал; у женщин также влагалище"],"insertionParts":["Пучки имеют круговую ориентацию"],"function":"Сжимает мочеиспускательный канал; у женщин также сжимает влагалище.","atlas":{"fig":136,"label":null,"note":"На схеме представлена область мочеполовой диафрагмы."}},{"name":"Мышца, поднимающая задний проход","region":"perineum","bucket":"perineum","group":"Глубокие мышцы диафрагмы таза","groupKey":"Глубокие мышцы диафрагмы таза","originParts":["Внутренняя поверхность нижней ветви лобковой кости","Сухожильная дуга мышцы, поднимающей задний проход"],"insertionParts":["Поверхностный слой мышц диафрагмы таза","Копчик","Заднепроходно-копчиковая связка","Конечный отдел прямой кишки"],"function":"Укрепляет и поднимает дно таза, поднимает конечный отдел прямой кишки.","atlas":{"fig":136,"label":10,"note":null}},{"name":"Копчиковая мышца","region":"perineum","bucket":"perineum","group":"Глубокие мышцы диафрагмы таза","groupKey":"Глубокие мышцы диафрагмы таза","originParts":["Седалищная ость"],"insertionParts":["Боковые края IV–V крестцовых позвонков","Копчик"],"function":"Удерживает копчик.","atlas":{"fig":137,"label":null,"note":"Схема мышц тазового дна."}},{"name":"Наружный сфинктер заднего прохода","region":"perineum","bucket":"perineum","group":"Глубокие мышцы диафрагмы таза","groupKey":"Глубокие мышцы диафрагмы таза","originParts":["Копчик","Заднепроходно-копчиковая связка"],"insertionParts":["Кольцеобразно окружает задний проход"],"function":"Замыкает задний проход.","atlas":{"fig":136,"label":7,"note":null}},{"name":"Подкожная мышца шеи","region":"neck","bucket":"neck","group":"Поверхностные мышцы шеи","groupKey":"Поверхностные мышцы шеи","originParts":["Поверхностная пластинка грудной фасции","Кожа верхней части груди"],"insertionParts":["Жевательная фасция","Край нижней челюсти","Угол рта","Мимические мышцы нижней челюсти"],"function":"Тянет угол рта вниз, оттягивает кожу шеи кпереди, препятствует сдавлению подкожных вен.","atlas":{"fig":138,"label":1,"note":null}},{"name":"Грудино-ключично-сосцевидная мышца","region":"neck","bucket":"neck","group":"Поверхностные мышцы шеи","groupKey":"Поверхностные мышцы шеи","originParts":["Рукоятка грудины","Медиальная треть ключицы"],"insertionParts":["Сосцевидный отросток височной кости","Верхняя выйная линия"],"function":"При одностороннем сокращении наклоняет голову в свою сторону, поворачивает лицо в противоположную сторону; при двустороннем запрокидывает голову.","atlas":{"fig":138,"label":9,"note":null}},{"name":"Двубрюшная мышца","region":"neck","bucket":"neck","group":"Надподъязычные мышцы","groupKey":"Надподъязычные мышцы","originParts":["Сосцевидная вырезка височной кости"],"insertionParts":["Двубрюшная ямка нижней челюсти","Промежуточное сухожилие, фиксированное к подъязычной кости"],"function":"Тянет подъязычную кость вверх. При фиксированной подъязычной кости опускает нижнюю челюсть.","originPrompts":["Заднее брюшко двубрюшной мышцы — место начала"],"insertionPrompts":["Переднее брюшко двубрюшной мышцы — место прикрепления","Промежуточное сухожилие — место фиксации"],"atlas":{"fig":138,"label":[5,13],"note":null}},{"name":"Шилоподъязычная мышца","region":"neck","bucket":"neck","group":"Надподъязычные мышцы","groupKey":"Надподъязычные мышцы","originParts":["Шиловидный отросток височной кости"],"insertionParts":["Тело подъязычной кости"],"function":"Тянет вверх подъязычную кость.","atlas":{"fig":139,"label":2,"note":null}},{"name":"Челюстно-подъязычная мышца","region":"neck","bucket":"neck","group":"Надподъязычные мышцы","groupKey":"Надподъязычные мышцы","originParts":["Внутренняя поверхность тела нижней челюсти"],"insertionParts":["Срастается с одноимённой мышцей противоположной стороны"],"function":"Тянет вверх подъязычную кость.","atlas":{"fig":138,"label":12,"note":null}},{"name":"Подбородочно-подъязычная мышца","region":"neck","bucket":"neck","group":"Надподъязычные мышцы","groupKey":"Надподъязычные мышцы","originParts":["Подбородочная ость нижней челюсти"],"insertionParts":["Тело подъязычной кости"],"function":"Тянет вверх подъязычную кость; при укреплённой кости опускает нижнюю челюсть.","atlas":{"fig":139,"label":null,"note":"Схема надподъязычных мышц."}},{"name":"Грудино-подъязычная мышца","region":"neck","bucket":"neck","group":"Подподъязычные мышцы","groupKey":"Подподъязычные мышцы","originParts":["Задняя поверхность рукоятки грудины","Грудинный конец ключицы"],"insertionParts":["Тело подъязычной кости"],"function":"Тянет подъязычную кость вниз.","atlas":{"fig":140,"label":14,"note":null}},{"name":"Лопаточно-подъязычная мышца","region":"neck","bucket":"neck","group":"Подподъязычные мышцы","groupKey":"Подподъязычные мышцы","originParts":["Верхний край лопатки медиальнее её вырезки"],"insertionParts":["Тело подъязычной кости"],"function":"Тянет вниз подъязычную кость, натягивает предтрахеальную пластинку шейной фасции.","atlas":{"fig":140,"label":[5,13],"note":"Верхнее и нижнее брюшки лопаточно-подъязычной мышцы."}},{"name":"Щито-подъязычная мышца","region":"neck","bucket":"neck","group":"Подподъязычные мышцы","groupKey":"Подподъязычные мышцы","originParts":["Косая линия щитовидного хряща"],"insertionParts":["Тело и большой рог подъязычной кости"],"function":"При фиксированной подъязычной кости поднимает гортань.","atlas":{"fig":140,"label":3,"note":null}},{"name":"Передняя лестничная мышца","region":"neck","bucket":"neck","group":"Глубокие мышцы шеи · латеральная группа","groupKey":"Глубокие мышцы шеи · латеральная группа","originParts":["Поперечные отростки III–VI шейных позвонков"],"insertionParts":["Бугорок передней лестничной мышцы на I ребре"],"function":"Поднимает I и II рёбра. При фиксированных рёбрах при двустороннем сокращении сгибает шейную часть позвоночника, при одностороннем наклоняет её в свою сторону.","atlas":{"fig":141,"label":9,"note":null}},{"name":"Средняя лестничная мышца","region":"neck","bucket":"neck","group":"Глубокие мышцы шеи · латеральная группа","groupKey":"Глубокие мышцы шеи · латеральная группа","originParts":["Поперечные отростки II–VI шейных позвонков"],"insertionParts":["I ребро кзади от борозды подключичной артерии"],"function":"Поднимает I и II рёбра. При фиксированных рёбрах при двустороннем сокращении сгибает шейную часть позвоночника, при одностороннем наклоняет её в свою сторону.","atlas":{"fig":141,"label":10,"note":null}},{"name":"Задняя лестничная мышца","region":"neck","bucket":"neck","group":"Глубокие мышцы шеи · латеральная группа","groupKey":"Глубокие мышцы шеи · латеральная группа","originParts":["Поперечные отростки IV–VI шейных позвонков"],"insertionParts":["Верхний край II ребра"],"function":"Поднимает I и II рёбра. При фиксированных рёбрах при двустороннем сокращении сгибает шейную часть позвоночника; при одностороннем наклоняет её в свою сторону.","atlas":{"fig":141,"label":11,"note":null}},{"name":"Длинная мышца шеи","region":"neck","bucket":"neck","group":"Глубокие мышцы шеи · предпозвоночная группа","groupKey":"Глубокие мышцы шеи · предпозвоночная группа","originParts":["Передняя поверхность тел и поперечные отростки III–VII шейных и I–III грудных позвонков"],"insertionParts":["Тела и поперечные отростки I–V шейных позвонков","Передний бугорок атланта"],"function":"Наклоняет шейную часть позвоночника вперёд и в свою сторону; при двустороннем сокращении сгибает этот отдел позвоночника.","atlas":{"fig":141,"label":4,"note":null}},{"name":"Длинная мышца головы","region":"neck","bucket":"neck","group":"Глубокие мышцы шеи · предпозвоночная группа","groupKey":"Глубокие мышцы шеи · предпозвоночная группа","originParts":["Поперечные отростки III–VI шейных позвонков"],"insertionParts":["Нижняя поверхность базилярной части затылочной кости"],"function":"Наклоняет голову вперёд.","atlas":{"fig":141,"label":13,"note":null}},{"name":"Передняя прямая мышца головы","region":"neck","bucket":"neck","group":"Глубокие мышцы шеи · предпозвоночная группа","groupKey":"Глубокие мышцы шеи · предпозвоночная группа","originParts":["Передняя поверхность латеральной массы атланта"],"insertionParts":["Нижняя поверхность базилярной части затылочной кости"],"function":"Наклоняет голову вперёд.","atlas":{"fig":141,"label":1,"note":null}},{"name":"Латеральная прямая мышца головы","region":"neck","bucket":"neck","group":"Глубокие мышцы шеи · предпозвоночная группа","groupKey":"Глубокие мышцы шеи · предпозвоночная группа","originParts":["Поперечный отросток атланта"],"insertionParts":["Нижняя поверхность яремного отростка затылочной кости"],"function":"Наклоняет голову в свою сторону.","atlas":{"fig":141,"label":2,"note":null}},{"name":"Затылочно-лобная мышца — затылочное брюшко","region":"head","bucket":"head","group":"Мимические мышцы · свод черепа","groupKey":"Мимические мышцы · свод черепа","originParts":["Наивысшая выйная линия","Основание сосцевидного отростка височной кости"],"insertionParts":["Сухожильный шлем"],"function":"Тянет сухожильный шлем и кожу волосистой части головы кзади.","atlas":{"fig":146,"label":15,"note":null}},{"name":"Затылочно-лобная мышца — лобное брюшко","region":"head","bucket":"head","group":"Мимические мышцы · свод черепа","groupKey":"Мимические мышцы · свод черепа","originParts":["Сухожильный шлем"],"insertionParts":["Кожа бровей"],"function":"Поднимает брови, образует поперечные складки на коже лба.","atlas":{"fig":145,"label":2,"note":null}},{"name":"Височно-теменная мышца","region":"head","bucket":"head","group":"Мимические мышцы · свод черепа","groupKey":"Мимические мышцы · свод черепа","originParts":["Сухожильный шлем"],"insertionParts":["Основание ушной раковины"],"function":"Рудиментарная.","atlas":{"fig":146,"label":null,"note":"На схеме изображены мышцы ушной раковины и свода черепа."}},{"name":"Мышца, сморщивающая бровь","region":"head","bucket":"head","group":"Мимические мышцы · свод черепа","groupKey":"Мимические мышцы · свод черепа","originParts":["Медиальная часть надбровной дуги"],"insertionParts":["Кожа бровей"],"function":"Сближает брови, образует вертикальные складки над переносьем.","atlas":{"fig":145,"label":3,"note":null}},{"name":"Мышца гордецов","region":"head","bucket":"head","group":"Мимические мышцы · свод черепа","groupKey":"Мимические мышцы · свод черепа","originParts":["Носовая кость"],"insertionParts":["Кожа между бровями"],"function":"Образует поперечные складки над переносьем.","atlas":{"fig":145,"label":16,"note":null}},{"name":"Круговая мышца глаза — глазничная часть","region":"head","bucket":"head","group":"Мимические мышцы · глазная щель","groupKey":"Мимические мышцы · глазная щель","originParts":["Носовая часть лобной кости","Лобный отросток верхнечелюстной кости","Медиальная связка века"],"insertionParts":["Окружает глазную щель и прикрепляется около своего начала"],"function":"Зажмуривает глаз.","atlas":{"fig":145,"label":15,"note":null}},{"name":"Круговая мышца глаза — вековая часть","region":"head","bucket":"head","group":"Мимические мышцы · глазная щель","groupKey":"Мимические мышцы · глазная щель","originParts":["Медиальная связка века"],"insertionParts":["Латеральная связка века"],"function":"Смыкает веки.","atlas":{"fig":145,"label":15,"note":null}},{"name":"Круговая мышца глаза — слёзная часть","region":"head","bucket":"head","group":"Мимические мышцы · глазная щель","groupKey":"Мимические мышцы · глазная щель","originParts":["Слёзная кость"],"insertionParts":["Стенка слёзного мешка"],"function":"Расширяет слёзный мешок.","atlas":{"fig":145,"label":15,"note":null}},{"name":"Носовая мышца — поперечная часть","region":"head","bucket":"head","group":"Мимические мышцы · носовое отверстие","groupKey":"Мимические мышцы · носовое отверстие","originParts":["Верхнечелюстная кость выше и латеральнее верхних резцов"],"insertionParts":["Апоневроз спинки носа"],"function":"Суживает ноздри.","atlas":{"fig":145,"label":null,"note":"Носовая область показана на лицевой схеме."}},{"name":"Носовая мышца — крыльная часть","region":"head","bucket":"head","group":"Мимические мышцы · носовое отверстие","groupKey":"Мимические мышцы · носовое отверстие","originParts":["Верхнечелюстная кость латеральнее верхних резцов"],"insertionParts":["Кожа крыла носа"],"function":"Опускает крыло носа.","atlas":{"fig":145,"label":null,"note":"Носовая область показана на лицевой схеме."}},{"name":"Мышца, опускающая перегородку носа","region":"head","bucket":"head","group":"Мимические мышцы · носовое отверстие","groupKey":"Мимические мышцы · носовое отверстие","originParts":["Верхнечелюстная кость над медиальным резцом"],"insertionParts":["Хрящевая часть перегородки носа"],"function":"Опускает перегородку носа.","atlas":{"fig":145,"label":null,"note":"Носовая область показана на лицевой схеме."}},{"name":"Круговая мышца рта","region":"head","bucket":"head","group":"Мимические мышцы · ротовая щель","groupKey":"Мимические мышцы · ротовая щель","originParts":["Щёчная мышца","Кожа области углов рта"],"insertionParts":["Кожа и слизистая оболочка верхней и нижней губ"],"function":"Закрывает ротовое отверстие; выдвигает губы вперёд.","atlas":{"fig":145,"label":11,"note":null}},{"name":"Мышца, опускающая угол рта","region":"head","bucket":"head","group":"Мимические мышцы · ротовая щель","groupKey":"Мимические мышцы · ротовая щель","originParts":["Основание нижней челюсти"],"insertionParts":["Кожа угла рта"],"function":"Тянет угол рта книзу.","atlas":{"fig":145,"label":10,"note":null}},{"name":"Мышца, опускающая нижнюю губу","region":"head","bucket":"head","group":"Мимические мышцы · ротовая щель","groupKey":"Мимические мышцы · ротовая щель","originParts":["Основание нижней челюсти"],"insertionParts":["Кожа и слизистая оболочка нижней губы"],"function":"Тянет нижнюю губу вниз.","atlas":{"fig":145,"label":9,"note":null}},{"name":"Подбородочная мышца","region":"head","bucket":"head","group":"Мимические мышцы · ротовая щель","groupKey":"Мимические мышцы · ротовая щель","originParts":["Стенки альвеол нижних резцов"],"insertionParts":["Кожа подбородка"],"function":"Поднимает кожу подбородка.","atlas":{"fig":145,"label":8,"note":null}},{"name":"Щёчная мышца","region":"head","bucket":"head","group":"Мимические мышцы · ротовая щель","groupKey":"Мимические мышцы · ротовая щель","originParts":["Верхнечелюстная кость","Нижняя челюсть","Крыловидно-нижнечелюстной шов"],"insertionParts":["Круговая мышца рта"],"function":"Укрепляет щёку, тянет угол рта кзади.","atlas":{"fig":145,"label":6,"note":null}},{"name":"Мышца, поднимающая верхнюю губу","region":"head","bucket":"head","group":"Мимические мышцы · ротовая щель","groupKey":"Мимические мышцы · ротовая щель","originParts":["Подглазничный край верхнечелюстной кости"],"insertionParts":["Кожа верхней губы"],"function":"Поднимает верхнюю губу.","atlas":{"fig":145,"label":4,"note":null}},{"name":"Большая и малая скуловые мышцы","region":"head","bucket":"head","group":"Мимические мышцы · ротовая щель","groupKey":"Мимические мышцы · ротовая щель","originParts":["Скуловая кость"],"insertionParts":["Угол рта"],"function":"Поднимают угол рта, углубляют носогубную складку.","atlas":{"fig":145,"label":[13,14],"note":null}},{"name":"Мышца, поднимающая угол рта","region":"head","bucket":"head","group":"Мимические мышцы · ротовая щель","groupKey":"Мимические мышцы · ротовая щель","originParts":["Клыковая ямка верхнечелюстной кости"],"insertionParts":["Угол рта"],"function":"Поднимает угол рта.","atlas":{"fig":145,"label":5,"note":null}},{"name":"Мышца смеха","region":"head","bucket":"head","group":"Мимические мышцы · ротовая щель","groupKey":"Мимические мышцы · ротовая щель","originParts":["Жевательная фасция"],"insertionParts":["Кожа угла рта"],"function":"Растягивает ротовую щель, образует ямочку на щеке.","atlas":{"fig":145,"label":12,"note":null}},{"name":"Передняя ушная мышца","region":"head","bucket":"head","group":"Мимические мышцы · ушная раковина","groupKey":"Мимические мышцы · ушная раковина","originParts":["Височная фасция","Сухожильный шлем"],"insertionParts":["Кожа ушной раковины"],"function":"Тянет ушную раковину вперёд.","atlas":{"fig":146,"label":null,"note":"Схема боковой поверхности головы."}},{"name":"Верхняя ушная мышца","region":"head","bucket":"head","group":"Мимические мышцы · ушная раковина","groupKey":"Мимические мышцы · ушная раковина","originParts":["Сухожильный шлем"],"insertionParts":["Хрящ ушной раковины"],"function":"Тянет ушную раковину вверх.","atlas":{"fig":146,"label":16,"note":null}},{"name":"Задняя ушная мышца","region":"head","bucket":"head","group":"Мимические мышцы · ушная раковина","groupKey":"Мимические мышцы · ушная раковина","originParts":["Сосцевидный отросток височной кости"],"insertionParts":["Хрящ ушной раковины"],"function":"Тянет ушную раковину кзади.","atlas":{"fig":146,"label":14,"note":null}},{"name":"Жевательная мышца — поверхностная часть","region":"head","bucket":"head","group":"Жевательные мышцы","groupKey":"Жевательные мышцы","originParts":["Скуловой отросток верхнечелюстной кости","Передние две трети скуловой дуги"],"insertionParts":["Жевательная бугристость нижней челюсти"],"function":"Выдвигает нижнюю челюсть вперёд, поднимает нижнюю челюсть.","atlas":{"fig":147,"label":1,"note":null}},{"name":"Жевательная мышца — глубокая часть","region":"head","bucket":"head","group":"Жевательные мышцы","groupKey":"Жевательные мышцы","originParts":["Задняя треть нижнего края и внутренняя поверхность скуловой дуги"],"insertionParts":["Латеральная поверхность венечного отростка нижней челюсти"],"function":"Поднимает нижнюю челюсть.","atlas":{"fig":147,"label":2,"note":null}},{"name":"Височная мышца","region":"head","bucket":"head","group":"Жевательные мышцы","groupKey":"Жевательные мышцы","originParts":["Височная ямка","Височная фасция"],"insertionParts":["Венечный отросток нижней челюсти"],"function":"Поднимает нижнюю челюсть. Задние пучки тянут выдвинутую челюсть кзади.","atlas":{"fig":148,"label":5,"note":null}},{"name":"Медиальная крыловидная мышца","region":"head","bucket":"head","group":"Жевательные мышцы","groupKey":"Жевательные мышцы","originParts":["Крыловидная ямка крыловидного отростка клиновидной кости"],"insertionParts":["Крыловидная бугристость"],"function":"Поднимает нижнюю челюсть, выдвигает нижнюю челюсть вперёд.","atlas":{"fig":148,"label":3,"note":null}},{"name":"Латеральная крыловидная мышца","region":"head","bucket":"head","group":"Жевательные мышцы","groupKey":"Жевательные мышцы","originParts":["Верхнечелюстная поверхность и подвисочный гребень большого крыла клиновидной кости","Наружная поверхность латеральной пластинки крыловидного отростка"],"insertionParts":["Передняя поверхность шейки нижней челюсти","Суставная капсула и суставной диск"],"function":"При двустороннем сокращении выдвигает нижнюю челюсть вперёд, тянет вперёд суставную капсулу и диск; при одностороннем сокращении смещает нижнюю челюсть в противоположную сторону.","originPrompts":["Верхняя головка латеральной крыловидной мышцы — место начала","Нижняя головка латеральной крыловидной мышцы — место начала"],"insertionPrompts":["Общее прикрепление соединённых головок латеральной крыловидной мышцы","Общее прикрепление соединённых головок латеральной крыловидной мышцы"],"atlas":{"fig":148,"label":[1,2],"note":null}},{"name":"Подвздошно-поясничная мышца","region":"lower","bucket":"lower","group":"Мышцы таза · внутренние мышцы таза","groupKey":"Мышцы таза · внутренние мышцы таза","originParts":["Подвздошная ямка","Боковые поверхности тел и межпозвоночных дисков XII грудного и I–V поясничных позвонков, их поперечные отростки"],"insertionParts":["Малый вертел бедренной кости — общее сухожилие подвздошной и большой поясничной мышц"],"function":"Сгибает бедро; при фиксированной нижней конечности наклоняет таз и туловище.","originPrompts":["Подвздошная мышца — место начала","Большая поясничная мышца — место начала"],"insertionPrompts":["Общее сухожилие подвздошной и большой поясничной мышц — место прикрепления"],"atlas":{"fig":172,"label":[3,4],"note":null}},{"name":"Внутренняя запирательная мышца","region":"lower","bucket":"lower","group":"Мышцы таза · внутренние мышцы таза","groupKey":"Мышцы таза · внутренние мышцы таза","originParts":["Края запирательного отверстия","Запирательная мембрана"],"insertionParts":["Медиальная поверхность большого вертела бедренной кости"],"function":"Супинирует бедро.","atlas":{"fig":173,"label":4,"note":null}},{"name":"Грушевидная мышца","region":"lower","bucket":"lower","group":"Мышцы таза · внутренние мышцы таза","groupKey":"Мышцы таза · внутренние мышцы таза","originParts":["Тазовая поверхность крестца латеральнее тазовых крестцовых отверстий"],"insertionParts":["Верхушка большого вертела"],"function":"Супинирует бедро.","atlas":{"fig":173,"label":1,"note":null}},{"name":"Большая ягодичная мышца","region":"lower","bucket":"lower","group":"Мышцы таза · наружные мышцы таза","groupKey":"Мышцы таза · наружные мышцы таза","originParts":["Ягодичная поверхность подвздошной кости","Дорсальные поверхности крестца и копчика"],"insertionParts":["Ягодичная бугристость бедренной кости","Подвздошно-большеберцовый тракт"],"function":"Разгибает бедро. При укреплённых нижних конечностях разгибает туловище.","atlas":{"fig":175,"label":1,"note":null}},{"name":"Средняя ягодичная мышца","region":"lower","bucket":"lower","group":"Мышцы таза · наружные мышцы таза","groupKey":"Мышцы таза · наружные мышцы таза","originParts":["Ягодичная поверхность подвздошной кости"],"insertionParts":["Верхушка и наружная поверхность большого вертела"],"function":"Отводит бедро; передние пучки поворачивают бедро кнутри, задние — кнаружи.","atlas":{"fig":174,"label":1,"note":null}},{"name":"Малая ягодичная мышца","region":"lower","bucket":"lower","group":"Мышцы таза · наружные мышцы таза","groupKey":"Мышцы таза · наружные мышцы таза","originParts":["Ягодичная поверхность подвздошной кости"],"insertionParts":["Переднелатеральная поверхность большого вертела"],"function":"Отводит бедро; передние пучки поворачивают бедро кнутри, задние — кнаружи.","atlas":{"fig":174,"label":2,"note":null}},{"name":"Квадратная мышца бедра","region":"lower","bucket":"lower","group":"Мышцы таза · наружные мышцы таза","groupKey":"Мышцы таза · наружные мышцы таза","originParts":["Латеральный край седалищного бугра"],"insertionParts":["Межвертельный гребень"],"function":"Супинирует бедро.","atlas":{"fig":174,"label":7,"note":null}},{"name":"Наружная запирательная мышца","region":"lower","bucket":"lower","group":"Мышцы таза · наружные мышцы таза","groupKey":"Мышцы таза · наружные мышцы таза","originParts":["Наружная поверхность лобковой и седалищной костей возле запирательного отверстия","Запирательная мембрана"],"insertionParts":["Вертельная ямка бедренной кости"],"function":"Супинирует бедро.","atlas":{"fig":174,"label":8,"note":null}},{"name":"Напрягатель широкой фасции бедра","region":"lower","bucket":"lower","group":"Мышцы таза · наружные мышцы таза","groupKey":"Мышцы таза · наружные мышцы таза","originParts":["Верхняя передняя подвздошная ость"],"insertionParts":["Широкая фасция бедра — подвздошно-большеберцовый тракт"],"function":"Натягивает широкую фасцию бедра.","atlas":{"fig":176,"label":3,"note":null}},{"name":"Верхняя и нижняя близнецовые мышцы","region":"lower","bucket":"lower","group":"Мышцы таза · наружные мышцы таза","groupKey":"Мышцы таза · наружные мышцы таза","originParts":["Седалищная ость","Седалищный бугор"],"insertionParts":["Вертельная ямка бедренной кости"],"function":"Супинируют бедро.","originPrompts":["Верхняя близнецовая мышца — место начала","Нижняя близнецовая мышца — место начала"],"atlas":{"fig":174,"label":[5,9],"note":null}},{"name":"Портняжная мышца","region":"lower","bucket":"lower","group":"Мышцы бедра · передняя группа","groupKey":"Мышцы бедра · передняя группа","originParts":["Верхняя передняя подвздошная ость"],"insertionParts":["Бугристость большеберцовой кости","Фасция голени"],"function":"Сгибает бедро и голень, супинирует бедро.","atlas":{"fig":170,"label":1,"note":null}},{"name":"Четырёхглавая мышца бедра","region":"lower","bucket":"lower","group":"Мышцы бедра · передняя группа","groupKey":"Мышцы бедра · передняя группа","originParts":["Межвертельная линия, большой вертел, латеральная губа шероховатой линии бедренной кости, латеральная межмышечная перегородка бедра","Медиальная губа шероховатой линии бедренной кости, медиальная межмышечная перегородка бедра","Передняя и латеральная поверхности тела бедренной кости, латеральная межмышечная перегородка бедра","Нижняя передняя подвздошная ость"],"insertionParts":["Общее сухожилие к основанию и боковым краям надколенника, к бугристости большеберцовой кости"],"function":"Разгибает голень.","originPrompts":["Латеральная широкая мышца бедра — место начала","Медиальная широкая мышца бедра — место начала","Промежуточная широкая мышца бедра — место начала","Прямая мышца бедра — место начала"],"insertionPrompts":["Общее сухожилие четырёхглавой мышцы бедра — место прикрепления"],"atlas":{"fig":170,"label":15,"note":null}},{"name":"Двуглавая мышца бедра","region":"lower","bucket":"lower","group":"Мышцы бедра · задняя группа","groupKey":"Мышцы бедра · задняя группа","originParts":["Седалищный бугор тазовой кости","Латеральная губа шероховатой линии и латеральный надмыщелок бедренной кости, латеральная межмышечная перегородка бедра"],"insertionParts":["Общее сухожилие к головке малоберцовой кости, латеральному мыщелку большеберцовой кости и фасции голени"],"function":"Сгибает голень; при согнутой голени поворачивает её кнаружи. Длинная головка также разгибает бедро.","originPrompts":["Длинная головка двуглавой мышцы бедра — место начала","Короткая головка двуглавой мышцы бедра — место начала"],"insertionPrompts":["Общее сухожилие двуглавой мышцы бедра — место прикрепления"],"atlas":{"fig":176,"label":[21,22],"note":null}},{"name":"Полусухожильная мышца","region":"lower","bucket":"lower","group":"Мышцы бедра · задняя группа","groupKey":"Мышцы бедра · задняя группа","originParts":["Седалищный бугор тазовой кости"],"insertionParts":["Медиальная поверхность бугристости большеберцовой кости","Фасция голени"],"function":"Сгибает бедро и голень, супинирует бедро.","atlas":{"fig":171,"label":7,"note":null}},{"name":"Полуперепончатая мышца","region":"lower","bucket":"lower","group":"Мышцы бедра · задняя группа","groupKey":"Мышцы бедра · задняя группа","originParts":["Седалищный бугор тазовой кости"],"insertionParts":["Медиальный мыщелок большеберцовой кости"],"function":"Разгибает бедро, сгибает голень; при согнутой голени пронирует её.","atlas":{"fig":171,"label":8,"note":null}},{"name":"Тонкая мышца","region":"lower","bucket":"lower","group":"Мышцы бедра · медиальная группа","groupKey":"Мышцы бедра · медиальная группа","originParts":["Нижняя ветвь лобковой кости"],"insertionParts":["Медиальная поверхность большеберцовой кости"],"function":"Приводит бедро и сгибает голень; при согнутой голени пронирует её.","atlas":{"fig":170,"label":5,"note":null}},{"name":"Гребенчатая мышца","region":"lower","bucket":"lower","group":"Мышцы бедра · медиальная группа","groupKey":"Мышцы бедра · медиальная группа","originParts":["Верхняя ветвь и лобковый гребень"],"insertionParts":["Медиальная губа шероховатой линии и гребенчатая линия бедренной кости"],"function":"Приводит и сгибает бедро.","atlas":{"fig":177,"label":10,"note":null}},{"name":"Длинная приводящая мышца","region":"lower","bucket":"lower","group":"Мышцы бедра · медиальная группа","groupKey":"Мышцы бедра · медиальная группа","originParts":["Верхняя ветвь лобковой кости"],"insertionParts":["Медиальная губа шероховатой линии бедренной кости"],"function":"Приводит бедро, сгибает и супинирует его.","atlas":{"fig":177,"label":8,"note":null}},{"name":"Короткая приводящая мышца","region":"lower","bucket":"lower","group":"Мышцы бедра · медиальная группа","groupKey":"Мышцы бедра · медиальная группа","originParts":["Тело и нижняя ветвь лобковой кости"],"insertionParts":["Медиальная губа шероховатой линии бедренной кости"],"function":"Приводит бедро, супинирует его.","atlas":{"fig":177,"label":9,"note":null}},{"name":"Большая приводящая мышца","region":"lower","bucket":"lower","group":"Мышцы бедра · медиальная группа","groupKey":"Мышцы бедра · медиальная группа","originParts":["Ветвь седалищной кости","Седалищный бугор тазовой кости"],"insertionParts":["Медиальная губа шероховатой линии бедренной кости"],"function":"Приводит бедро, супинирует его.","atlas":{"fig":177,"label":1,"note":null}},{"name":"Трёхглавая мышца голени","region":"lower","bucket":"lower","group":"Мышцы голени · задняя группа","groupKey":"Мышцы голени · задняя группа","originParts":["Бедренная кость над латеральным мыщелком","Бедренная кость над медиальным мыщелком","Задняя поверхность большеберцовой кости","Сухожильная дуга между костями голени"],"insertionParts":["Пяточный бугор — общее сухожилие"],"function":"Сгибает голень и стопу.","originPrompts":["Латеральная головка икроножной мышцы — место начала","Медиальная головка икроножной мышцы — место начала","Камбаловидная мышца — начало от задней поверхности большеберцовой кости","Камбаловидная мышца — начало от сухожильной дуги между костями голени"],"insertionPrompts":["Общее пяточное сухожилие трёхглавой мышцы голени — место прикрепления"],"atlas":{"fig":181,"label":[9,12,15],"note":null}},{"name":"Подошвенная мышца","region":"lower","bucket":"lower","group":"Мышцы голени · задняя группа","groupKey":"Мышцы голени · задняя группа","originParts":["Латеральный надмыщелок бедренной кости","Капсула коленного сустава"],"insertionParts":["Вплетается в пяточное сухожилие"],"function":"Сгибает стопу, натягивает капсулу коленного сустава.","atlas":{"fig":181,"label":10,"note":null}},{"name":"Подколенная мышца","region":"lower","bucket":"lower","group":"Мышцы голени · задняя группа","groupKey":"Мышцы голени · задняя группа","originParts":["Латеральный надмыщелок бедренной кости","Капсула коленного сустава"],"insertionParts":["Задняя поверхность большеберцовой кости"],"function":"Сгибает голень.","atlas":{"fig":180,"label":1,"note":null}},{"name":"Длинный сгибатель пальцев стопы","region":"lower","bucket":"lower","group":"Мышцы голени · задняя группа","groupKey":"Мышцы голени · задняя группа","originParts":["Задняя поверхность большеберцовой кости","Фасция голени"],"insertionParts":["Подошвенная поверхность дистальных фаланг II–V пальцев"],"function":"Сгибает II–V пальцы, сгибает стопу.","atlas":{"fig":180,"label":10,"note":null}},{"name":"Задняя большеберцовая мышца","region":"lower","bucket":"lower","group":"Мышцы голени · задняя группа","groupKey":"Мышцы голени · задняя группа","originParts":["Задняя поверхность большеберцовой кости","Медиальная поверхность малоберцовой кости","Межкостная перепонка голени"],"insertionParts":["Бугристость ладьевидной кости","Подошвенная поверхность клиновидных костей","Бугристость IV плюсневой кости"],"function":"Сгибает, приводит стопу, супинирует её.","atlas":{"fig":181,"label":16,"note":null}},{"name":"Длинный сгибатель большого пальца стопы","region":"lower","bucket":"lower","group":"Мышцы голени · задняя группа","groupKey":"Мышцы голени · задняя группа","originParts":["Задняя поверхность малоберцовой кости","Межкостная перепонка голени","Задняя межмышечная перегородка голени"],"insertionParts":["Подошвенная поверхность дистальной фаланги большого пальца стопы"],"function":"Сгибает большой палец стопы, сгибает и приводит стопу.","atlas":{"fig":181,"label":4,"note":null}},{"name":"Передняя большеберцовая мышца","region":"lower","bucket":"lower","group":"Мышцы голени · передняя группа","groupKey":"Мышцы голени · передняя группа","originParts":["Латеральный мыщелок и латеральная поверхность большеберцовой кости","Межкостная перепонка голени"],"insertionParts":["Медиальная клиновидная кость","Основание I плюсневой кости"],"function":"Разгибает стопу, супинирует её; при фиксированной стопе наклоняет голень вперёд.","atlas":{"fig":178,"label":1,"note":null}},{"name":"Длинный разгибатель пальцев стопы","region":"lower","bucket":"lower","group":"Мышцы голени · передняя группа","groupKey":"Мышцы голени · передняя группа","originParts":["Латеральный мыщелок большеберцовой кости","Медиальная поверхность малоберцовой кости","Межкостная перепонка голени"],"insertionParts":["Сухожильное растяжение на тыле II–V пальцев стопы"],"function":"Разгибает II–V пальцы, разгибает стопу.","atlas":{"fig":178,"label":3,"note":null}},{"name":"Длинная малоберцовая мышца","region":"lower","bucket":"lower","group":"Мышцы голени · латеральная группа","groupKey":"Мышцы голени · латеральная группа","originParts":["Головка и латеральная поверхность малоберцовой кости","Латеральный мыщелок большеберцовой кости"],"insertionParts":["Подошвенная поверхность медиальной клиновидной кости","I–II плюсневые кости"],"function":"Сгибает стопу, поднимает её латеральный край, укрепляет поперечный свод стопы.","atlas":{"fig":179,"label":2,"note":null}},{"name":"Короткая малоберцовая мышца","region":"lower","bucket":"lower","group":"Мышцы голени · латеральная группа","groupKey":"Мышцы голени · латеральная группа","originParts":["Латеральная поверхность малоберцовой кости","Межмышечные перегородки голени"],"insertionParts":["Бугристость V плюсневой кости"],"function":"Сгибает стопу, поднимает латеральный край стопы.","atlas":{"fig":179,"label":5,"note":null}},{"name":"Короткий разгибатель пальцев стопы","region":"lower","bucket":"lower","group":"Мышцы стопы · тыльные мышцы","groupKey":"Мышцы стопы · тыльные мышцы","originParts":["Тыльная поверхность пяточной кости"],"insertionParts":["Тыльное сухожильное растяжение II–IV пальцев"],"function":"Разгибает II–IV пальцы.","atlas":{"fig":182,"label":7,"note":null}},{"name":"Короткий разгибатель большого пальца стопы","region":"lower","bucket":"lower","group":"Мышцы стопы · тыльные мышцы","groupKey":"Мышцы стопы · тыльные мышцы","originParts":["Тыльная поверхность пяточной кости"],"insertionParts":["Тыльное сухожильное растяжение большого пальца стопы"],"function":"Разгибает большой палец стопы.","atlas":{"fig":182,"label":1,"note":null}},{"name":"Мышца, отводящая большой палец стопы","region":"lower","bucket":"lower","group":"Мышцы стопы · подошвенные · медиальная группа","groupKey":"Мышцы стопы · подошвенные · медиальная группа","originParts":["Медиальная сторона пяточного бугра"],"insertionParts":["Проксимальная фаланга большого пальца стопы"],"function":"Отводит большой палец.","atlas":{"fig":183,"label":11,"note":null}},{"name":"Короткий сгибатель большого пальца стопы","region":"lower","bucket":"lower","group":"Мышцы стопы · подошвенные · медиальная группа","groupKey":"Мышцы стопы · подошвенные · медиальная группа","originParts":["Подошвенная поверхность клиновидных и кубовидной костей"],"insertionParts":["Проксимальная фаланга большого пальца стопы"],"function":"Сгибает большой палец.","atlas":{"fig":183,"label":8,"note":null}},{"name":"Мышца, приводящая большой палец стопы","region":"lower","bucket":"lower","group":"Мышцы стопы · подошвенные · медиальная группа","groupKey":"Мышцы стопы · подошвенные · медиальная группа","originParts":["Кубовидная кость, латеральная клиновидная кость, основания II–IV плюсневых костей","Капсулы III–V плюснефаланговых суставов"],"insertionParts":["Основание проксимальной фаланги большого пальца стопы, сесамовидная кость"],"function":"Приводит и сгибает большой палец стопы, укрепляет поперечный свод стопы.","originPrompts":["Косая головка мышцы, приводящей большой палец стопы — место начала","Поперечная головка мышцы, приводящей большой палец стопы — место начала"],"insertionPrompts":["Общее место прикрепления головок мышцы, приводящей большой палец стопы"],"atlas":{"fig":184,"label":null,"note":"Обзорная схема подошвенных мышц стопы; отдельный номер мышцы, приводящей большой палец стопы, на рисунке не указан."}},{"name":"Мышца, отводящая мизинец стопы","region":"lower","bucket":"lower","group":"Мышцы стопы · подошвенные · латеральная группа","groupKey":"Мышцы стопы · подошвенные · латеральная группа","originParts":["Пяточная кость","V плюсневая кость"],"insertionParts":["Проксимальная фаланга мизинца стопы"],"function":"Отводит и сгибает проксимальную фалангу мизинца.","atlas":{"fig":183,"label":1,"note":null}},{"name":"Короткий сгибатель мизинца стопы","region":"lower","bucket":"lower","group":"Мышцы стопы · подошвенные · латеральная группа","groupKey":"Мышцы стопы · подошвенные · латеральная группа","originParts":["V плюсневая кость"],"insertionParts":["Основание проксимальной фаланги мизинца"],"function":"Сгибает мизинец.","atlas":{"fig":183,"label":3,"note":null}},{"name":"Короткий сгибатель пальцев стопы","region":"lower","bucket":"lower","group":"Мышцы стопы · подошвенные · средняя группа","groupKey":"Мышцы стопы · подошвенные · средняя группа","originParts":["Подошвенная поверхность пяточного бугра","Подошвенный апоневроз"],"insertionParts":["Средние фаланги II–V пальцев"],"function":"Сгибает II–V пальцы, укрепляет продольные своды стопы.","atlas":{"fig":183,"label":10,"note":null}},{"name":"Квадратная мышца подошвы","region":"lower","bucket":"lower","group":"Мышцы стопы · подошвенные · средняя группа","groupKey":"Мышцы стопы · подошвенные · средняя группа","originParts":["Подошвенная поверхность пяточной кости"],"insertionParts":["Латеральный край сухожилий длинного сгибателя пальцев"],"function":"Сгибает пальцы стопы.","atlas":{"fig":184,"label":4,"note":null}},{"name":"Червеобразные мышцы стопы (4)","region":"lower","bucket":"lower","group":"Мышцы стопы · подошвенные · средняя группа","groupKey":"Мышцы стопы · подошвенные · средняя группа","originParts":["Сухожилия длинного сгибателя пальцев"],"insertionParts":["Медиальный край проксимальных фаланг"],"function":"Сгибают проксимальные фаланги и разгибают средние фаланги.","atlas":{"fig":183,"label":7,"note":null}},{"name":"Межкостные мышцы стопы — подошвенные (3) и тыльные (4)","region":"lower","bucket":"lower","group":"Мышцы стопы · подошвенные · средняя группа","groupKey":"Мышцы стопы · подошвенные · средняя группа","originParts":["Медиальная поверхность III–V плюсневых костей — подошвенные мышцы","Обращённые друг к другу поверхности плюсневых костей — тыльные мышцы"],"insertionParts":["Основания проксимальных фаланг соответствующих пальцев"],"function":"Приводят III–V пальцы ко II пальцу, сгибают проксимальные фаланги (подошвенные мышцы); отводят II–IV пальцы и приводят II палец (1-я мышца); сгибают проксимальные фаланги (тыльные мышцы).","originPrompts":["Подошвенные межкостные мышцы — место начала","Тыльные межкостные мышцы — место начала"],"insertionPrompts":["Общее место прикрепления межкостных мышц стопы"],"atlas":{"fig":185,"label":[3,6],"note":null}},{"name":"Подбородочно-язычная мышца","region":"head","bucket":"head","group":"Скелетные мышцы языка","groupKey":"Скелетные мышцы языка","originParts":["Подбородочная ость"],"insertionParts":["В толще языка на всём его протяжении"],"function":"Смещает язык вниз и вперёд.","atlas":{"fig":200,"label":16,"note":null}},{"name":"Хрящеязычная мышца","region":"head","bucket":"head","group":"Скелетные мышцы языка","groupKey":"Скелетные мышцы языка","originParts":["Малый рог подъязычной кости"],"insertionParts":["Область спинки языка"],"function":"Смещает язык вниз и кзади.","atlas":{"fig":200,"label":3,"note":null}},{"name":"Подъязычно-язычная мышца","region":"head","bucket":"head","group":"Скелетные мышцы языка","groupKey":"Скелетные мышцы языка","originParts":["Большой рог и тело подъязычной кости"],"insertionParts":["Боковые отделы языка"],"function":"Смещает язык вниз и кзади.","atlas":{"fig":200,"label":4,"note":null}},{"name":"Шилоязычная мышца","region":"head","bucket":"head","group":"Скелетные мышцы языка","groupKey":"Скелетные мышцы языка","originParts":["Шиловидный отросток","Шилоподъязычная связка"],"insertionParts":["Боковые и нижние отделы языка"],"function":"Смещает язык вверх и кзади.","atlas":{"fig":200,"label":6,"note":null}}];// A place is split into its own selectable slot. Where the table groups distinct
+// anatomical sites into one phrase, the entries below expand them explicitly.
+function capitalisePlace(value) {
+  const trimmed = String(value || '').trim();
+  return trimmed ? trimmed.charAt(0).toLocaleUpperCase('ru-RU') + trimmed.slice(1) : trimmed;
+}
+function splitPlaces(value) {
+  return String(value || '').split(/\s*,\s*/).map(capitalisePlace).filter(Boolean);
+}
+
+const muscles = musclesRaw.map(m => ({
+  ...m,
+  region: m.region || 'upper',
+  bucket: m.region || m.bucket || 'upper',
+  groupKey: m.groupKey || m.group,
+  originParts: Array.isArray(m.originParts) ? m.originParts : splitPlaces(m.origin || ''),
+  insertionParts: Array.isArray(m.insertionParts) ? m.insertionParts : splitPlaces(m.insertion || '')
+}));
+// Подписи показывают, какая часть мышцы или сухожилие соотносится с выбранным местом.
+// Головки двуглавой и трёхглавой мышц имеют раздельное начало, но общее дистальное прикрепление.
+const relationshipPrompts = {
+  "Двуглавая мышца плеча": {
+    origin: [
+      "Длинная головка двуглавой мышцы плеча — место начала",
+      "Короткая головка двуглавой мышцы плеча — место начала"
+    ],
+    insertion: [
+      "Дистальное сухожилие двуглавой мышцы плеча — место прикрепления"
+    ]
+  },
+  "Трехглавая мышца плеча": {
+    origin: [
+      "Длинная головка трёхглавой мышцы плеча — место начала",
+      "Медиальная и латеральная головки трёхглавой мышцы плеча — место начала"
+    ],
+    insertion: [
+      "Общее сухожилие трёхглавой мышцы плеча — место прикрепления"
+    ]
+  }
+};
+
+const atlasFigures = {"fig153":{"src":"./atlas/fig153_anterior.jpg","view":"Плечевой пояс и передняя поверхность руки · вид спереди","markers":{"1":[80.65,11.27],"2":[81.74,19.04],"3":[84.13,24.29],"4":[73.7,33.92],"5":[73.91,39.39],"6":[71.96,45.19],"7":[73.04,49.67],"8":[68.26,54.7],"9":[70.87,64.88],"10":[70.65,68.38],"11":[72.83,72.43],"12":[70.65,78.77],"13":[68.48,84.14],"14":[70.87,89.28],"15":[72.17,95.08],"16":[5.43,94.31],"17":[52.83,81.07],"18":[51.52,77.24],"19":[10.22,72.76],"20":[10.0,64.22],"21":[6.3,58.32],"22":[6.3,53.83],"23":[6.52,49.67],"24":[6.52,45.3],"25":[7.61,33.59],"26":[6.52,25.49],"27":[6.74,21.01],"28":[6.74,16.41],"29":[6.96,3.5]}},"fig154":{"src":"./atlas/fig154_posterior_shoulder.jpg","view":"Задняя группа мышц плеча · вид сзади","markers":{"1":[47.78,4.02],"2":[63.92,6.7],"3":[70.89,10.41],"4":[85.76,21.96],"5":[85.76,26.29],"6":[84.97,32.27],"7":[85.44,38.14],"8":[84.97,42.47],"9":[85.76,45.98],"10":[84.97,57.73],"11":[73.89,65.05],"12":[77.06,75.05],"13":[77.37,79.28],"14":[80.22,82.47],"15":[43.04,97.84],"16":[36.08,90.72],"17":[36.39,85.36],"18":[41.93,71.44],"19":[44.62,61.55],"20":[37.66,51.03],"21":[15.35,37.01],"22":[8.54,25.26],"23":[21.68,4.95]}},"fig155":{"src":"./atlas/fig155_anterior_superficial.jpg","view":"Передняя поверхность предплечья · поверхностный слой","markers":{"1":[97.11,10.27],"2":[98.56,16.84],"3":[88.45,36.11],"4":[90.31,63.8],"5":[90.31,77.53],"6":[21.65,98.15],"7":[5.15,76.77],"8":[6.39,57.15],"9":[6.19,37.04],"10":[6.19,22.73],"11":[4.12,16.33],"12":[6.19,5.3]}},"fig156":{"src":"./atlas/fig156_anterior_deep.jpg","view":"Передняя поверхность предплечья · глубокий слой","markers":{"1":[82.86,10.3],"2":[88.57,22.77],"3":[85.92,38.12],"4":[86.94,69.9],"5":[86.12,74.85],"6":[86.73,79.31],"7":[58.16,98.42],"8":[24.9,90.89],"9":[6.53,87.62],"10":[5.51,84.36],"11":[4.08,74.46],"12":[6.94,63.17],"13":[4.08,50.89],"14":[6.53,41.49],"15":[6.12,27.23],"16":[6.53,22.77],"17":[7.14,19.11],"18":[7.14,3.66]}},"fig157":{"src":"./atlas/fig157_pronator.jpg","view":"Глубокий слой предплечья · вид спереди","markers":{"1":[79.78,16.2],"2":[95.7,24.88],"3":[95.7,48.2],"4":[95.7,83.9],"5":[47.31,86.63],"6":[6.88,66.05],"7":[4.3,37.56],"8":[5.38,26.73],"9":[6.67,14.24]}},"fig158":{"src":"./atlas/fig158_posterior_forearm.jpg","view":"Задняя поверхность предплечья · вид сзади","markers":{"1":[5.94,97.92],"2":[5.94,82.08],"3":[6.93,71.0],"4":[10.89,55.32],"5":[10.89,50.22],"6":[3.96,23.38],"7":[7.92,29.0],"8":[6.14,8.23],"9":[84.16,1.82],"10":[88.12,11.52],"11":[88.51,29.87],"12":[88.51,43.72],"13":[89.5,52.03],"14":[89.5,57.58],"15":[84.16,66.49],"16":[90.1,71.0],"17":[89.9,77.49],"18":[86.14,94.81]}},"fig160":{"src":"./atlas/fig160_palmar_hand.jpg","view":"Мышцы ладонной поверхности кисти","markers":{"1":[89.75,24.3],"2":[91.07,30.52],"3":[91.4,33.78],"4":[89.26,32.15],"5":[90.91,37.63],"6":[91.74,49.33],"7":[92.07,54.52],"8":[90.91,80.74],"9":[12.89,77.04],"10":[16.2,73.63],"11":[9.92,43.85],"12":[8.6,33.33],"13":[12.4,22.67],"14":[11.9,12.59]},"markerSize":3.1},"fig162":{"src":"./atlas/fig162_interossei_hand.jpg","view":"Межкостные мышцы кисти · вид с тыла","markers":{"1":[9.57,94.5],"2":[79.17,9.0],"3":[9.41,73.5]}},"fig122":{"src":"./atlas/fig122.jpg","view":"Поверхностные мышцы спины","number":122,"markers":{}},"fig123":{"src":"./atlas/fig123.jpg","view":"Мышцы спины, глубокие слои","number":123,"markers":{}},"fig124":{"src":"./atlas/fig124.jpg","view":"Задние зубчатые и глубокие мышцы спины","number":124,"markers":{}},"fig125":{"src":"./atlas/fig125.jpg","view":"Глубокие мышцы спины и подзатылочной области","number":125,"markers":{}},"fig127":{"src":"./atlas/fig127.jpg","view":"Поверхностные мышцы груди и живота","number":127,"markers":{}},"fig128":{"src":"./atlas/fig128.jpg","view":"Поверхностные и глубокие мышцы груди и живота","number":128,"markers":{}},"fig129":{"src":"./atlas/fig129.jpg","view":"Глубокие мышцы груди и живота","number":129,"markers":{}},"fig130":{"src":"./atlas/fig130.jpg","view":"Мышцы боковой области груди и живота","number":130,"markers":{}},"fig132":{"src":"./atlas/fig132.jpg","view":"Мышцы стенок живота","number":132,"markers":{}},"fig136":{"src":"./atlas/fig136.jpg","view":"Мышцы промежности · вид снизу","number":136,"markers":{}},"fig137":{"src":"./atlas/fig137.jpg","view":"Мышцы промежности · вид снизу","number":137,"markers":{}},"fig138":{"src":"./atlas/fig138.jpg","view":"Поверхностные мышцы шеи","number":138,"markers":{}},"fig139":{"src":"./atlas/fig139.jpg","view":"Надподъязычные и другие мышцы шеи","number":139,"markers":{}},"fig140":{"src":"./atlas/fig140.jpg","view":"Подподъязычные мышцы шеи","number":140,"markers":{}},"fig141":{"src":"./atlas/fig141.jpg","view":"Глубокие мышцы шеи","number":141,"markers":{}},"fig145":{"src":"./atlas/fig145.jpg","view":"Мимические мышцы · вид спереди","number":145,"markers":{}},"fig146":{"src":"./atlas/fig146.jpg","view":"Мимические мышцы · вид сбоку","number":146,"markers":{}},"fig147":{"src":"./atlas/fig147.jpg","view":"Жевательная и височная мышцы","number":147,"markers":{}},"fig148":{"src":"./atlas/fig148.jpg","view":"Крыловидные мышцы","number":148,"markers":{}},"fig149":{"src":"./atlas/fig149.jpg","view":"Крыловидные мышцы · вид сзади","number":149,"markers":{}},"fig170":{"src":"./atlas/fig170.jpg","view":"Мышцы нижней конечности · вид спереди","number":170,"markers":{}},"fig171":{"src":"./atlas/fig171.jpg","view":"Мышцы нижней конечности · вид сзади","number":171,"markers":{}},"fig172":{"src":"./atlas/fig172.jpg","view":"Подвздошно-поясничная мышца","number":172,"markers":{}},"fig173":{"src":"./atlas/fig173.jpg","view":"Внутренняя запирательная и грушевидная мышцы","number":173,"markers":{}},"fig174":{"src":"./atlas/fig174.jpg","view":"Глубокие мышцы таза","number":174,"markers":{}},"fig175":{"src":"./atlas/fig175.jpg","view":"Наружные мышцы таза и задней стороны бедра","number":175,"markers":{}},"fig176":{"src":"./atlas/fig176.jpg","view":"Мышцы нижней конечности · вид сбоку","number":176,"markers":{}},"fig177":{"src":"./atlas/fig177.jpg","view":"Мышцы медиальной стороны бедра","number":177,"markers":{}},"fig178":{"src":"./atlas/fig178.jpg","view":"Передняя группа мышц голени","number":178,"markers":{}},"fig179":{"src":"./atlas/fig179.jpg","view":"Латеральные мышцы голени","number":179,"markers":{}},"fig180":{"src":"./atlas/fig180.jpg","view":"Задняя группа мышц голени","number":180,"markers":{}},"fig181":{"src":"./atlas/fig181.jpg","view":"Глубокий слой задней группы голени","number":181,"markers":{}},"fig182":{"src":"./atlas/fig182.jpg","view":"Мышцы тыла стопы","number":182,"markers":{}},"fig183":{"src":"./atlas/fig183.jpg","view":"Поверхностные подошвенные мышцы стопы","number":183,"markers":{}},"fig184":{"src":"./atlas/fig184.jpg","view":"Мышцы подошвы стопы","number":184,"markers":{}},"fig185":{"src":"./atlas/fig185.jpg","view":"Межкостные мышцы стопы","number":185,"markers":{}},"fig200":{"src":"./atlas/fig200.jpg","view":"Мышцы языка","number":200,"markers":{}}};
+const atlasMap = {"Дельтовидная мышца":{"fig":"fig154","label":9},"Надостная мышца":{"fig":"fig154","label":2},"Подостная мышца":{"fig":"fig154","label":3},"Малая круглая мышца":{"fig":"fig154","label":6},"Большая круглая мышца":{"fig":"fig154","label":21},"Подлопаточная мышца":{"fig":"fig153","label":1},"Клювовидно-плечевая мышца":{"fig":"fig153","label":26},"Двуглавая мышца плеча":{"fig":"fig153","label":25},"Плечевая мышца":{"fig":"fig153","label":24},"Трехглавая мышца плеча":{"fig":"fig154","label":[18,19,20],"note":"Три головки трёхглавой мышцы отмечены отдельно: №18, №19 и №20."},"Локтевая мышца":{"fig":"fig158","label":6},"Плечелучевая мышца":{"fig":"fig153","label":21},"Круглый пронатор":{"fig":"fig157","label":2},"Лучевой сгибатель запястья":{"fig":"fig153","label":20},"Длинная ладонная мышца":{"fig":"fig153","label":10},"Локтевой сгибатель запястья":{"fig":"fig153","label":9},"Поверхностный сгибатель пальцев":{"fig":"fig155","label":3},"Глубокий сгибатель пальцев":{"fig":"fig156","label":2},"Длинный сгибатель большого пальца кисти":{"fig":"fig156","label":13},"Квадратный пронатор":{"fig":"fig157","label":4},"Длинный лучевой разгибатель запястья":{"fig":"fig158","label":10},"Короткий лучевой разгибатель запястья":{"fig":"fig158","label":11},"Разгибатель пальцев":{"fig":"fig158","label":12},"Разгибатель мизинца":{"fig":"fig158","label":4},"Локтевой разгибатель запястья":{"fig":"fig158","label":5},"Супинатор":{"fig":"fig157","label":7},"Длинная мышца, отводящая большой палец кисти":{"fig":"fig158","label":13},"Короткий разгибатель большого пальца кисти":{"fig":"fig158","label":14},"Длинный разгибатель большого пальца кисти":{"fig":"fig158","label":16,"note":"На обзорной схеме отмечено сухожилие этой мышцы; мышечное брюшко находится глубже на задней поверхности предплечья."},"Разгибатель указательного пальца":{"fig":"fig158","label":17,"note":"На обзорной схеме отмечено сухожилие этой мышцы; мышечное брюшко находится глубже на задней поверхности предплечья."},"Короткая мышца, отводящая большой палец кисти":{"fig":"fig160","label":12},"Короткий сгибатель большого пальца кисти":{"fig":"fig160","label":11},"Мышца, противопоставляющая большой палец кисти":{"fig":"fig156","label":11},"Мышца, приводящая большой палец кисти":{"fig":"fig160","label":10},"Короткая ладонная мышца":{"fig":"fig160","label":1},"Мышца, отводящая мизинец":{"fig":"fig160","label":2},"Короткий сгибатель мизинца":{"fig":"fig160","label":3},"Мышца, противопоставляющая мизинец":{"fig":"fig160","label":4},"Червеобразные мышцы":{"fig":"fig162","label":1},"Ладонные межкостные мышцы":{"fig":"fig162","label":3},"Тыльные межкостные мышцы":{"fig":"fig162","label":2},"Трапециевидная мышца":{"fig":"fig122","label":1,"note":null},"Широчайшая мышца спины":{"fig":"fig122","label":8,"note":null},"Большая ромбовидная мышца":{"fig":"fig123","label":6,"note":null},"Малая ромбовидная мышца":{"fig":"fig123","label":5,"note":null},"Мышца, поднимающая лопатку":{"fig":"fig123","label":4,"note":null},"Верхняя задняя зубчатая мышца":{"fig":"fig124","label":4,"note":null},"Нижняя задняя зубчатая мышца":{"fig":"fig124","label":14,"note":null},"Ременная мышца головы":{"fig":"fig123","label":2,"note":null},"Ременная мышца шеи":{"fig":"fig123","label":3,"note":null},"Мышца, выпрямляющая позвоночник":{"fig":"fig124","label":[6,7,8],"note":"На рисунке отмечены три части мышцы, выпрямляющей позвоночник."},"Поперечно-остистая мышца":{"fig":"fig125","label":[5,6,7,12],"note":"На рисунке показаны полуостистые и многораздельные мышцы — части поперечно-остистой группы."},"Межостистые мышцы":{"fig":"fig125","label":22,"note":null},"Межпоперечные мышцы":{"fig":"fig125","label":9,"note":null},"Большая задняя прямая мышца головы":{"fig":"fig125","label":3,"note":null},"Малая задняя прямая мышца головы":{"fig":"fig125","label":1,"note":null},"Верхняя косая мышца головы":{"fig":"fig125","label":2,"note":null},"Нижняя косая мышца головы":{"fig":"fig125","label":4,"note":null},"Большая грудная мышца":{"fig":"fig127","label":1,"note":null},"Малая грудная мышца":{"fig":"fig129","label":1,"note":null},"Подключичная мышца":{"fig":"fig129","label":2,"note":null},"Передняя зубчатая мышца":{"fig":"fig130","label":7,"note":null},"Наружные межрёберные мышцы":{"fig":"fig129","label":10,"note":null},"Внутренние межрёберные мышцы":{"fig":"fig129","label":11,"note":null},"Подрёберные мышцы":{"fig":"fig129","label":null,"note":"Схема глубоких мышц грудной стенки."},"Поперечная мышца груди":{"fig":"fig129","label":null,"note":"Схема глубоких мышц грудной стенки."},"Мышцы, поднимающие рёбра":{"fig":"fig125","label":8,"note":null},"Наружная косая мышца живота":{"fig":"fig127","label":5,"note":null},"Внутренняя косая мышца живота":{"fig":"fig132","label":8,"note":null},"Поперечная мышца живота":{"fig":"fig132","label":9,"note":null},"Прямая мышца живота":{"fig":"fig128","label":10,"note":null},"Пирамидальная мышца":{"fig":"fig128","label":13,"note":null},"Квадратная мышца поясницы":{"fig":"fig132","label":12,"note":null},"Поверхностная поперечная мышца промежности":{"fig":"fig136","label":5,"note":null},"Седалищно-пещеристая мышца":{"fig":"fig136","label":1,"note":null},"Луковично-губчатая мышца":{"fig":"fig136","label":14,"note":null},"Глубокая поперечная мышца промежности":{"fig":"fig136","label":3,"note":null},"Наружный сфинктер мочеиспускательного канала":{"fig":"fig136","label":null,"note":"На схеме представлена область мочеполовой диафрагмы."},"Мышца, поднимающая задний проход":{"fig":"fig136","label":10,"note":null},"Копчиковая мышца":{"fig":"fig137","label":null,"note":"Схема мышц тазового дна."},"Наружный сфинктер заднего прохода":{"fig":"fig136","label":7,"note":null},"Подкожная мышца шеи":{"fig":"fig138","label":1,"note":null},"Грудино-ключично-сосцевидная мышца":{"fig":"fig138","label":9,"note":null},"Двубрюшная мышца":{"fig":"fig138","label":[5,13],"note":null},"Шилоподъязычная мышца":{"fig":"fig139","label":2,"note":null},"Челюстно-подъязычная мышца":{"fig":"fig138","label":12,"note":null},"Подбородочно-подъязычная мышца":{"fig":"fig139","label":null,"note":"Схема надподъязычных мышц."},"Грудино-подъязычная мышца":{"fig":"fig140","label":14,"note":null},"Лопаточно-подъязычная мышца":{"fig":"fig140","label":[5,13],"note":"Верхнее и нижнее брюшки лопаточно-подъязычной мышцы."},"Щито-подъязычная мышца":{"fig":"fig140","label":3,"note":null},"Передняя лестничная мышца":{"fig":"fig141","label":9,"note":null},"Средняя лестничная мышца":{"fig":"fig141","label":10,"note":null},"Задняя лестничная мышца":{"fig":"fig141","label":11,"note":null},"Длинная мышца шеи":{"fig":"fig141","label":4,"note":null},"Длинная мышца головы":{"fig":"fig141","label":13,"note":null},"Передняя прямая мышца головы":{"fig":"fig141","label":1,"note":null},"Латеральная прямая мышца головы":{"fig":"fig141","label":2,"note":null},"Затылочно-лобная мышца — затылочное брюшко":{"fig":"fig146","label":15,"note":null},"Затылочно-лобная мышца — лобное брюшко":{"fig":"fig145","label":2,"note":null},"Височно-теменная мышца":{"fig":"fig146","label":null,"note":"На схеме изображены мышцы ушной раковины и свода черепа."},"Мышца, сморщивающая бровь":{"fig":"fig145","label":3,"note":null},"Мышца гордецов":{"fig":"fig145","label":16,"note":null},"Круговая мышца глаза — глазничная часть":{"fig":"fig145","label":15,"note":null},"Круговая мышца глаза — вековая часть":{"fig":"fig145","label":15,"note":null},"Круговая мышца глаза — слёзная часть":{"fig":"fig145","label":15,"note":null},"Носовая мышца — поперечная часть":{"fig":"fig145","label":null,"note":"Носовая область показана на лицевой схеме."},"Носовая мышца — крыльная часть":{"fig":"fig145","label":null,"note":"Носовая область показана на лицевой схеме."},"Мышца, опускающая перегородку носа":{"fig":"fig145","label":null,"note":"Носовая область показана на лицевой схеме."},"Круговая мышца рта":{"fig":"fig145","label":11,"note":null},"Мышца, опускающая угол рта":{"fig":"fig145","label":10,"note":null},"Мышца, опускающая нижнюю губу":{"fig":"fig145","label":9,"note":null},"Подбородочная мышца":{"fig":"fig145","label":8,"note":null},"Щёчная мышца":{"fig":"fig145","label":6,"note":null},"Мышца, поднимающая верхнюю губу":{"fig":"fig145","label":4,"note":null},"Большая и малая скуловые мышцы":{"fig":"fig145","label":[13,14],"note":null},"Мышца, поднимающая угол рта":{"fig":"fig145","label":5,"note":null},"Мышца смеха":{"fig":"fig145","label":12,"note":null},"Передняя ушная мышца":{"fig":"fig146","label":null,"note":"Схема боковой поверхности головы."},"Верхняя ушная мышца":{"fig":"fig146","label":16,"note":null},"Задняя ушная мышца":{"fig":"fig146","label":14,"note":null},"Жевательная мышца — поверхностная часть":{"fig":"fig147","label":1,"note":null},"Жевательная мышца — глубокая часть":{"fig":"fig147","label":2,"note":null},"Височная мышца":{"fig":"fig148","label":5,"note":null},"Медиальная крыловидная мышца":{"fig":"fig148","label":3,"note":null},"Латеральная крыловидная мышца":{"fig":"fig148","label":[1,2],"note":null},"Подвздошно-поясничная мышца":{"fig":"fig172","label":[3,4],"note":null},"Внутренняя запирательная мышца":{"fig":"fig173","label":4,"note":null},"Грушевидная мышца":{"fig":"fig173","label":1,"note":null},"Большая ягодичная мышца":{"fig":"fig175","label":1,"note":null},"Средняя ягодичная мышца":{"fig":"fig174","label":1,"note":null},"Малая ягодичная мышца":{"fig":"fig174","label":2,"note":null},"Квадратная мышца бедра":{"fig":"fig174","label":7,"note":null},"Наружная запирательная мышца":{"fig":"fig174","label":8,"note":null},"Напрягатель широкой фасции бедра":{"fig":"fig176","label":3,"note":null},"Верхняя и нижняя близнецовые мышцы":{"fig":"fig174","label":[5,9],"note":null},"Портняжная мышца":{"fig":"fig170","label":1,"note":null},"Четырёхглавая мышца бедра":{"fig":"fig170","label":15,"note":null},"Двуглавая мышца бедра":{"fig":"fig176","label":[21,22],"note":null},"Полусухожильная мышца":{"fig":"fig171","label":7,"note":null},"Полуперепончатая мышца":{"fig":"fig171","label":8,"note":null},"Тонкая мышца":{"fig":"fig170","label":5,"note":null},"Гребенчатая мышца":{"fig":"fig177","label":10,"note":null},"Длинная приводящая мышца":{"fig":"fig177","label":8,"note":null},"Короткая приводящая мышца":{"fig":"fig177","label":9,"note":null},"Большая приводящая мышца":{"fig":"fig177","label":1,"note":null},"Трёхглавая мышца голени":{"fig":"fig181","label":[9,12,15],"note":null},"Подошвенная мышца":{"fig":"fig181","label":10,"note":null},"Подколенная мышца":{"fig":"fig180","label":1,"note":null},"Длинный сгибатель пальцев стопы":{"fig":"fig180","label":10,"note":null},"Задняя большеберцовая мышца":{"fig":"fig181","label":16,"note":null},"Длинный сгибатель большого пальца стопы":{"fig":"fig181","label":4,"note":null},"Передняя большеберцовая мышца":{"fig":"fig178","label":1,"note":null},"Длинный разгибатель пальцев стопы":{"fig":"fig178","label":3,"note":null},"Длинная малоберцовая мышца":{"fig":"fig179","label":2,"note":null},"Короткая малоберцовая мышца":{"fig":"fig179","label":5,"note":null},"Короткий разгибатель пальцев стопы":{"fig":"fig182","label":7,"note":null},"Короткий разгибатель большого пальца стопы":{"fig":"fig182","label":1,"note":null},"Мышца, отводящая большой палец стопы":{"fig":"fig183","label":11,"note":null},"Короткий сгибатель большого пальца стопы":{"fig":"fig183","label":8,"note":null},"Мышца, приводящая большой палец стопы":{"fig":"fig184","label":null,"note":"Обзорная схема подошвенных мышц стопы; отдельный номер мышцы, приводящей большой палец стопы, на рисунке не указан."},"Мышца, отводящая мизинец стопы":{"fig":"fig183","label":1,"note":null},"Короткий сгибатель мизинца стопы":{"fig":"fig183","label":3,"note":null},"Короткий сгибатель пальцев стопы":{"fig":"fig183","label":10,"note":null},"Квадратная мышца подошвы":{"fig":"fig184","label":4,"note":null},"Червеобразные мышцы стопы (4)":{"fig":"fig183","label":7,"note":null},"Межкостные мышцы стопы — подошвенные (3) и тыльные (4)":{"fig":"fig185","label":[3,6],"note":null},"Подбородочно-язычная мышца":{"fig":"fig200","label":16,"note":null},"Хрящеязычная мышца":{"fig":"fig200","label":3,"note":null},"Подъязычно-язычная мышца":{"fig":"fig200","label":4,"note":null},"Шилоязычная мышца":{"fig":"fig200","label":6,"note":null}};
+function renderAtlas(q) {
+  const data = atlasMap[q.muscle.name];
+  const image = document.getElementById('atlasImage');
+  const view = document.getElementById('atlasView');
+  const number = document.getElementById('atlasNumber');
+  const note = document.getElementById('atlasNote');
+  const markers = document.getElementById('atlasMarkers');
+  const zoom = document.getElementById('atlasZoomBtn');
+  if (!data || !atlasFigures[data.fig]) {
+    image.removeAttribute('src');
+    image.alt = 'Для этой мышцы пока нет схемы';
+    view.textContent = 'Схема недоступна';
+    number.textContent = '';
+    note.textContent = 'Для этой мышцы нет отдельной схемы в атласе.';
+    markers.replaceChildren();
+    if (zoom) zoom.disabled = true;
+    return;
+  }
+  const fig = atlasFigures[data.fig];
+  const labels = Array.isArray(data.label) ? data.label : [data.label];
+  image.src = fig.src;
+  image.alt = `Анатомическая схема: ${q.muscle.name}. ${fig.view}. Смотри номер ${labels.filter(label => label != null).join(', ') || 'не указан'} в подписи к рисунку.`;
+  view.textContent = fig.view;
+  number.textContent = `${fig.number ? `Рис. ${fig.number} · ` : ''}${labels.some(label => label != null) ? labels.filter(label => label != null).map(label => `№ ${label}`).join(' · ') : 'Обзорная схема'}`;
+  note.textContent = data.note || ((fig.markers && Object.keys(fig.markers).length) ? 'На схеме красным отмечен номер мышцы; ориентируйся на линию-указатель и подпись.' : 'Это исходная анатомическая иллюстрация. Сопоставь номер над схемой с нумерованной подписью под рисунком.');
+  markers.replaceChildren();
+  labels.forEach(label => {
+    const point = fig.markers[String(label)];
+    if (!point) return;
+    const marker = document.createElement('span');
+    marker.className = 'atlas-marker';
+    marker.style.width = `${fig.markerSize || 4.2}%`;
+    marker.style.left = `${point[0]}%`;
+    marker.style.top = `${point[1]}%`;
+    marker.setAttribute('aria-hidden', 'true');
+    markers.append(marker);
+  });
+  if (zoom) zoom.disabled = false;
+}
+function copyAtlasMarkers(sourceId, targetId) {
+  const source = document.getElementById(sourceId);
+  const target = document.getElementById(targetId);
+  target.replaceChildren(...Array.from(source.children, node => node.cloneNode(true)));
+}
+function openAtlasModal() {
+  const modal = document.getElementById('atlasModal');
+  const sourceImage = document.getElementById('atlasImage');
+  const modalImage = document.getElementById('atlasModalImage');
+  modalImage.src = sourceImage.src;
+  modalImage.alt = sourceImage.alt;
+  document.getElementById('atlasModalTitle').textContent = `${document.getElementById('muscleTitle').textContent} · ${document.getElementById('atlasView').textContent}`;
+  document.getElementById('atlasModalNote').textContent = document.getElementById('atlasNote').textContent;
+  copyAtlasMarkers('atlasMarkers', 'atlasModalMarkers');
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('atlasModalClose').focus();
+}
+function closeAtlasModal() {
+  document.getElementById('atlasModal').classList.remove('open');
+  document.body.style.overflow = '';
+  document.getElementById('atlasZoomBtn').focus();
+}
+document.getElementById('atlasZoomBtn').addEventListener('click', openAtlasModal);
+document.getElementById('atlasModalClose').addEventListener('click', closeAtlasModal);
+document.getElementById('atlasModal').addEventListener('click', event => {
+  if (event.target.id === 'atlasModal') closeAtlasModal();
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && document.getElementById('atlasModal').classList.contains('open')) closeAtlasModal();
+});
+
+const regionSelect = document.getElementById('region');
+const groupSelect = document.getElementById('groupSelect');
+const setup = document.getElementById('setup');
+const quiz = document.getElementById('quiz');
+const summary = document.getElementById('summary');
+const answerArea = document.getElementById('answerArea');
+const answerSlots = document.getElementById('answerSlots');
+const selectionStatus = document.getElementById('selectionStatus');
+const optionsElement = document.getElementById('options');
+const submitBtn = document.getElementById('submitBtn');
+const nextBtn = document.getElementById('nextBtn');
+const feedback = document.getElementById('feedback');
+
+// Показываем не более 8 вариантов одновременно. Если у мышцы больше пяти
+// правильных мест, все ответы и три ловушки остаются доступны на следующей странице.
+const multiOptionCount = 8;
+const optionPageSize = 8;
+let currentOptionPage = 0;
+let questions = [];
+let questionIndex = 0;
+const answerCount = 4;
+let answered = false;
+let correctTotal = 0;
+let wrongTotal = 0;
+let mistakes = [];
+let isReview = false;
+let lastSelection = { region: 'upper', group: '__all' };
+let slotSelections = [];
+let activeSlotIndex = 0;
+let slotWasFocused = false;
+let currentOptions = [];
+let selectedFunction = null;
+
+function shuffle(items) {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function labelForPhase(phase) { return ({ origin: 'Начало', insertion: 'Прикрепление', function: 'Функция' })[phase] || phase; }
+function isMultiPhase(phase) { return phase === 'origin' || phase === 'insertion'; }
+function correctValues(q) {
+  return isMultiPhase(q.phase) ? q.muscle[`${q.phase}Parts`] : [q.muscle.function];
+}
+function compactPromptLabel(raw) {
+  let label = String(raw || '').trim();
+  label = label
+    .replace(/\s*[—–-]\s*место начала$/i, '')
+    .replace(/\s*[—–-]\s*место прикрепления$/i, '')
+    .replace(/\s*[—–-]\s*место фиксации$/i, '');
+  const replacements = [
+    [/\s+двуглавой мышцы плеча$/i, ''],
+    [/\s+тр[её]хглавой мышцы плеча$/i, ''],
+    [/\s+двубрюшной мышцы$/i, ''],
+    [/\s+латеральной крыловидной мышцы$/i, ''],
+    [/\s+подвздошной и большой поясничной мышц$/i, ''],
+    [/\s+четыр[её]хглавой мышцы бедра$/i, ''],
+    [/\s+двуглавой мышцы бедра$/i, ''],
+    [/\s+икроножной мышцы$/i, ''],
+    [/\s+мышцы, приводящей большой палец стопы$/i, ''],
+    [/\s+межкостных мышц стопы$/i, ''],
+    [/\s+мышца$/i, ''],
+    [/\s+мышцы$/i, '']
+  ];
+  for (const [pattern, replacement] of replacements) label = label.replace(pattern, replacement);
+  label = label.replace(/^Общее прикрепление соединённых головок$/i, 'Общее прикрепление головок');
+  label = label.replace(/^Камбаловидная — начало от задней поверхности большеберцовой кости$/i, 'Большеберцовая часть камбаловидной');
+  label = label.replace(/^Камбаловидная — начало от сухожильной дуги между костями голени$/i, 'Часть от сухожильной дуги');
+  return label;
+}
+function promptsFor(q) {
+  const promptKey = q.phase === 'origin' ? 'originPrompts' : 'insertionPrompts';
+  const configured = q.muscle[promptKey] || relationshipPrompts[q.muscle.name]?.[q.phase] || [];
+  return Array.from({ length: correctValues(q).length }, (_, i) => compactPromptLabel(configured[i] || ''));
+}
+function usesRelationshipMatching(q) {
+  return promptsFor(q).some(Boolean);
+}
+function selectedSlotValues() {
+  return slotSelections.filter(value => value !== null && value !== undefined);
+}
+function allPhaseParts(phase) {
+  const key = phase === 'origin' ? 'originParts' : 'insertionParts';
+  return [...new Set(muscles.flatMap(m => m[key]))];
+}
+const stopTerms = new Set(['и','на','к','в','с','по','из','для','поверхность','поверхности','основание','основания','кость','кости','костях','пальца','пальцев','пальцу','фаланга','фаланги','фалангу','кисти','предплечья','плеча','пальцев','ii','iii','iv','v','i']);
+function terms(value) {
+  return value.toLocaleLowerCase('ru-RU').replace(/ё/g, 'е').match(/[а-яa-z0-9]+/g)?.filter(t => t.length > 2 && !stopTerms.has(t)) || [];
+}
+function similarity(a, b) {
+  const aa = new Set(terms(a));
+  const bb = new Set(terms(b));
+  if (!aa.size || !bb.size) return 0;
+  let overlap = 0;
+  aa.forEach(t => { if (bb.has(t)) overlap++; });
+  return overlap / Math.min(aa.size, bb.size);
+}
+function makeNearMisses(phase, correct) {
+  const pool = allPhaseParts(phase).filter(v => !correct.includes(v));
+  const ranked = pool.map(value => ({ value, score: Math.max(...correct.map(c => similarity(value, c)), 0) }))
+    .sort((a,b) => b.score - a.score);
+  // Prefer entries that are real attachment sites elsewhere but are incorrect for this muscle.
+  const high = ranked.filter(x => x.score > 0).slice(0, Math.min(3, ranked.length));
+  let traps = high.map(x => x.value);
+  if (traps.length < 3) {
+    const swaps = [
+      ['медиальный','латеральный'], ['латеральный','медиальный'],
+      ['большой','малый'], ['малый','большой'],
+      ['передняя','задняя'], ['задняя','передняя'],
+      ['тыльная','ладонная'], ['ладонная','тыльная'],
+      ['локтевой','лучевой'], ['лучевой','локтевой'],
+      ['проксимальной','дистальной'], ['дистальной','проксимальной'],
+      ['надостная','подостная'], ['подостная','надостная'],
+      ['надсуставной','подсуставной'], ['подсуставной','надсуставной'],
+      ['средних','дистальных'], ['дистальных','средних']
+    ];
+    for (const part of correct) {
+      for (const [from,to] of swaps) {
+        if (part.toLocaleLowerCase('ru-RU').includes(from)) {
+          const mutated = part.replace(new RegExp(from, 'i'), to);
+          if (!correct.includes(mutated) && !traps.includes(mutated) && !pool.includes(mutated)) traps.push(mutated);
+        }
+        if (traps.length >= 3) break;
+      }
+      if (traps.length >= 3) break;
+    }
+  }
+  const fallback = phase === 'origin'
+    ? ['Медиальный надмыщелок плечевой кости','Латеральный надмыщелок плечевой кости','Клювовидный отросток лопатки','Подсуставной бугорок лопатки','Межкостная перепонка предплечья','Удерживатель сгибателей']
+    : ['Большой бугорок плечевой кости','Малый бугорок плечевой кости','Бугристость лучевой кости','Бугристость локтевой кости','Локтевой отросток локтевой кости','Основание V пястной кости'];
+  for (const value of shuffle(fallback)) {
+    if (traps.length >= 3) break;
+    if (!correct.includes(value) && !traps.includes(value)) traps.push(value);
+  }
+  return traps.slice(0,3);
+}
+function makeMultiOptions(q) {
+  const correct = correctValues(q);
+  const traps = makeNearMisses(q.phase, correct);
+  const pool = allPhaseParts(q.phase).filter(v => !correct.includes(v) && !traps.includes(v));
+  // Обычно всего 8 вариантов. Если правильных мест 6–8, добавляем три ловушки
+  // сверх восьми и разбиваем список на страницы по 8, чтобы не обрезать ответы.
+  const totalNeeded = Math.max(multiOptionCount, correct.length + traps.length);
+  const fillCount = totalNeeded - correct.length - traps.length;
+  const fillers = shuffle(pool).slice(0, fillCount);
+  // Safety fill in the unlikely event the data is later shortened.
+  const fallbackPool = (q.phase === 'origin'
+    ? ['Латеральный надмыщелок плечевой кости','Клювовидный отросток лопатки','Задняя поверхность плечевой кости','Удерживатель сгибателей']
+    : ['Большой бугорок плечевой кости','Бугристость лучевой кости','Локтевой отросток локтевой кости','Основание I пястной кости']);
+  for (const v of fallbackPool) {
+    if (correct.length + traps.length + fillers.length >= totalNeeded) break;
+    if (!correct.includes(v) && !traps.includes(v) && !fillers.includes(v)) fillers.push(v);
+  }
+  return shuffle([...correct, ...traps, ...fillers].slice(0, totalNeeded));
+}
+const functionStopTerms = new Set(['и','на','к','в','с','по','из','для','при','всей','мышцы','рука','до','горизонтального','уровня','передняя','задняя','часть','между','всем','остальным','области']);
+function functionTerms(value) {
+  const map = { 'кисти':'кисть', 'пальцы':'палец', 'пальцев':'палец', 'пальца':'палец', 'пальцу':'палец', 'большого':'больш', 'большой':'больш', 'большому':'больш', 'мизинца':'мизин', 'мизинец':'мизин', 'запястья':'запясть', 'запястье':'запясть', 'предплечья':'предплеч', 'предплечье':'предплеч', 'плеча':'плеч', 'плечо':'плеч', 'плечу':'плеч', 'наружу':'наруж'};
+  return value.toLocaleLowerCase('ru-RU').replace(/ё/g, 'е').match(/[а-яa-z0-9]+/g)?.filter(t => t.length > 2 && !functionStopTerms.has(t)).map(t => map[t] || t.replace(/(ается|ятся|ится|ется|ются|ают|яют|яет|ает|ует|ирует|ируют|уют|ит|ет|ют|ят|ат)$/,'')).filter(t => t.length > 2) || [];
+}
+function functionSimilarity(a, b) {
+  const aa = new Set(functionTerms(a));
+  const bb = new Set(functionTerms(b));
+  if (!aa.size || !bb.size) return 0;
+  let overlap = 0;
+  aa.forEach(t => { if (bb.has(t)) overlap++; });
+  return overlap / (aa.size + bb.size - overlap);
+}
+function makeFunctionOptions(q) {
+  const correct = q.muscle.function;
+  // Функции других мышц той же группы получают небольшой приоритет:
+  // так ловушки остаются близкими по анатомической области и движению.
+  const candidates = muscles.filter(m => m.function !== correct).map(m => ({
+    value: m.function,
+    score: functionSimilarity(m.function, correct) + (m.bucket === q.muscle.bucket ? 0.22 : 0),
+    tie: Math.random()
+  }));
+  const bestByValue = new Map();
+  candidates.forEach(item => {
+    const old = bestByValue.get(item.value);
+    if (!old || item.score > old.score) bestByValue.set(item.value, item);
+  });
+  const ranked = [...bestByValue.values()].sort((a, b) => b.score - a.score || a.tie - b.tie);
+  const traps = ranked.slice(0, answerCount - 1).map(item => item.value);
+  return shuffle([...traps, correct]);
+}
+function show(section) {
+  setup.classList.toggle('hidden', section !== 'setup');
+  quiz.classList.toggle('hidden', section !== 'quiz');
+  summary.classList.toggle('hidden', section !== 'summary');
+}
+function selectedMuscles() {
+  const region = regionSelect.value;
+  if (region === 'all') return [...muscles];
+  const inRegion = muscles.filter(m => m.region === region);
+  const group = groupSelect.value;
+  return group === '__all' ? inRegion : inRegion.filter(m => m.groupKey === group);
+}
+function startTraining(reviewQuestions = null) {
+  lastSelection = { region: regionSelect.value, group: groupSelect.value };
+  isReview = Array.isArray(reviewQuestions);
+  let selected;
+  if (isReview) selected = reviewQuestions;
+  else {
+    selected = shuffle(selectedMuscles()).flatMap(m => [{muscle:m, phase:'origin'}, {muscle:m, phase:'insertion'}, {muscle:m, phase:'function'}]);
+  }
+  questions = selected;
+  questionIndex = 0;
+  correctTotal = 0;
+  wrongTotal = 0;
+  mistakes = [];
+  answered = false;
+  document.getElementById('roundLabel').textContent = isReview ? 'Повтор ошибок' : 'Тренировка';
+  show('quiz');
+  renderQuestion();
+}
+
+function updateSlots(q) {
+  const correct = correctValues(q);
+  const needed = correct.length;
+  const prompts = promptsFor(q);
+  const filled = selectedSlotValues().length;
+  const title = document.getElementById('answerAreaTitle');
+  if (title) title.textContent = q.phase === 'origin' ? 'Места начала' : 'Места прикрепления';
+  answerSlots.replaceChildren();
+  for (let i = 0; i < needed; i++) {
+    const slot = document.createElement('button');
+    slot.type = 'button';
+    slot.className = `answer-slot${activeSlotIndex === i && !answered ? ' active' : ''}`;
+    const number = document.createElement('span');
+    number.className = 'slot-number';
+    number.textContent = String(i + 1);
+    const content = document.createElement('span');
+    content.className = 'slot-content';
+    if (prompts[i]) {
+      const prompt = document.createElement('span');
+      prompt.className = 'slot-prompt';
+      prompt.textContent = prompts[i];
+      content.append(prompt);
+    }
+    const value = document.createElement('span');
+    const selected = slotSelections[i];
+    value.className = `slot-value${selected ? ' filled' : ''}`;
+    value.textContent = selected || '—';
+    content.append(value);
+    slot.append(number, content);
+
+    if (usesRelationshipMatching(q) && answered) {
+      if (selected === correct[i]) slot.classList.add('correct');
+      else if (selected) slot.classList.add('incorrect');
+      else slot.classList.add('missed');
+    }
+    slot.disabled = answered;
+    if (!answered) slot.addEventListener('click', () => {
+      activeSlotIndex = i;
+      slotWasFocused = true;
+      updateSlots(q);
+      renderOptionList(q);
+    });
+    answerSlots.append(slot);
+  }
+  selectionStatus.textContent = `${filled}/${needed}`;
+  selectionStatus.setAttribute('aria-label', `Заполнено ${filled} из ${needed}`);
+  submitBtn.disabled = filled !== needed;
+}
+function renderOptionList(q) {
+  const multi = isMultiPhase(q.phase);
+  const pageCount = multi ? Math.ceil(currentOptions.length / optionPageSize) : 1;
+  const start = multi ? currentOptionPage * optionPageSize : 0;
+  const visibleOptions = multi ? currentOptions.slice(start, start + optionPageSize) : currentOptions;
+  const pager = document.getElementById('optionPager');
+  pager.classList.toggle('hidden', !multi || pageCount <= 1);
+  if (multi && pageCount > 1) {
+    document.getElementById('optionsPageLabel').textContent = `Варианты ${start + 1}–${Math.min(start + optionPageSize, currentOptions.length)} из ${currentOptions.length}`;
+    document.getElementById('prevOptionsBtn').disabled = currentOptionPage === 0;
+    document.getElementById('nextOptionsBtn').disabled = currentOptionPage >= pageCount - 1;
+  }
+  optionsElement.replaceChildren();
+  const correctSet = new Set(correctValues(q));
+  const selectedSet = new Set(multi ? selectedSlotValues() : (selectedFunction ? [selectedFunction] : []));
+  const relationshipMatching = multi && usesRelationshipMatching(q);
+  const selectedIndexByValue = new Map(slotSelections.map((value, i) => [value, i]).filter(([value]) => value !== null && value !== undefined));
+  const correctIndexByValue = new Map(correctValues(q).map((value, i) => [value, i]));
+  visibleOptions.forEach((value, index) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.type = 'button';
+    const selected = selectedSet.has(value);
+    btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    if (selected && !answered) btn.classList.add('selected');
+    if (answered) {
+      btn.disabled = true;
+      if (relationshipMatching) {
+        const selectedIndex = selectedIndexByValue.has(value) ? selectedIndexByValue.get(value) : -1;
+        const correctIndex = correctIndexByValue.has(value) ? correctIndexByValue.get(value) : -1;
+        if (selected && selectedIndex === correctIndex) btn.classList.add('correct');
+        else if (selected) btn.classList.add('incorrect');
+        else if (correctSet.has(value)) btn.classList.add('missed');
+      } else {
+        if (correctSet.has(value) && selected) btn.classList.add('correct');
+        else if (correctSet.has(value)) btn.classList.add('missed');
+        else if (selected) btn.classList.add('incorrect');
+      }
+    }
+    const letter = document.createElement('span');
+    letter.className = 'option-letter';
+    letter.textContent = multi ? String(start + index + 1) : String.fromCharCode(65 + index);
+    const text = document.createElement('span');
+    text.textContent = value;
+    btn.append(letter, text);
+    if (!answered) btn.addEventListener('click', () => multi ? toggleMultiChoice(btn, value, q) : chooseFunction(btn, value, q));
+    optionsElement.append(btn);
+  });
+}
+function renderQuestion() {
+  const q = questions[questionIndex];
+  answered = false;
+  slotSelections = Array(correctValues(q).length).fill(null);
+  activeSlotIndex = 0;
+  slotWasFocused = false;
+  selectedFunction = null;
+  currentOptionPage = 0;
+  const phaseName = labelForPhase(q.phase);
+  const multi = isMultiPhase(q.phase);
+  document.getElementById('progressText').textContent = `${questionIndex + 1} / ${questions.length}`;
+  document.getElementById('progressFill').style.width = `${(questionIndex / questions.length) * 100}%`;
+  document.getElementById('correctStat').textContent = correctTotal;
+  document.getElementById('wrongStat').textContent = wrongTotal;
+  document.getElementById('accuracyStat').textContent = questionIndex ? `${Math.round(correctTotal / questionIndex * 100)}%` : '—';
+  document.getElementById('muscleKicker').textContent = `Вопрос ${questionIndex + 1} из ${questions.length}`;
+  document.getElementById('roundLabel').textContent = `Шаг ${({origin:1, insertion:2, function:3})[q.phase]} из 3 · ${phaseName}`;
+  document.getElementById('muscleTitle').textContent = q.muscle.name;
+  document.getElementById('muscleGroup').textContent = q.muscle.group;
+  renderAtlas(q);
+  document.getElementById('questionLabel').textContent = `${phaseName} мышцы`;
+  document.getElementById('questionText').textContent = ({ origin: 'Где начинается эта мышца?', insertion: 'К чему прикрепляется эта мышца?', function: 'Какова функция этой мышцы?' })[q.phase];
+  document.getElementById('questionHint').textContent = '';
+  document.getElementById('optionsTitle').textContent = 'Варианты ответа';
+  answerArea.classList.toggle('hidden', !multi);
+  submitBtn.classList.toggle('hidden', !multi);
+  submitBtn.textContent = 'Проверить';
+  if (multi) updateSlots(q);
+  currentOptions = multi ? makeMultiOptions(q) : makeFunctionOptions(q);
+  renderOptionList(q);
+  feedback.className = 'feedback hidden';
+  feedback.replaceChildren();
+  nextBtn.classList.add('hidden');
+  nextBtn.textContent = questionIndex === questions.length - 1 ? 'Завершить тренировку →' : (q.phase === 'origin' ? 'К прикреплению →' : q.phase === 'insertion' ? 'К функции →' : 'Следующая мышца →');
+}
+function toggleMultiChoice(button, value, q) {
+  if (answered) return;
+  const existingIndex = slotSelections.indexOf(value);
+  if (existingIndex >= 0) {
+    if (slotWasFocused && activeSlotIndex != null && activeSlotIndex !== existingIndex) {
+      // Если пользователь сначала выбрал слот, переставляем ответы местами.
+      [slotSelections[activeSlotIndex], slotSelections[existingIndex]] = [slotSelections[existingIndex], slotSelections[activeSlotIndex]];
+    } else {
+      slotSelections[existingIndex] = null;
+      activeSlotIndex = existingIndex;
+    }
+  } else {
+    let targetIndex = slotWasFocused ? activeSlotIndex : slotSelections.findIndex(item => item === null);
+    if (targetIndex == null || targetIndex < 0) {
+      selectionStatus.textContent = 'Все слоты заполнены. Нажми на нужный слот, чтобы заменить ответ.';
+      return;
+    }
+    slotSelections[targetIndex] = value;
+    const nextEmpty = slotSelections.findIndex(item => item === null);
+    activeSlotIndex = nextEmpty >= 0 ? nextEmpty : targetIndex;
+  }
+  slotWasFocused = false;
+  updateSlots(q);
+  renderOptionList(q);
+}
+function addFeedback(isCorrect, titleText, detailText, extraLines = []) {
+  feedback.className = `feedback ${isCorrect ? 'good' : 'bad'}`;
+  const heading = document.createElement('strong');
+  heading.textContent = titleText;
+  const detail = document.createElement('span');
+  detail.textContent = detailText;
+  feedback.replaceChildren(heading, detail);
+  if (extraLines.length) {
+    const list = document.createElement('ul');
+    extraLines.forEach(line => { const li = document.createElement('li'); li.textContent = line; list.append(li); });
+    feedback.append(list);
+  }
+}
+function updateLiveStats() {
+  document.getElementById('correctStat').textContent = correctTotal;
+  document.getElementById('wrongStat').textContent = wrongTotal;
+  document.getElementById('accuracyStat').textContent = `${Math.round(correctTotal / (questionIndex + 1) * 100)}%`;
+}
+function finishAnswer(q, isCorrect, selectedForRecord) {
+  answered = true;
+  if (isCorrect) correctTotal++;
+  else { wrongTotal++; mistakes.push({ question:q, selected:selectedForRecord }); }
+  recordCategoryAnswer(q, isCorrect);
+  updateLiveStats();
+  submitBtn.classList.add('hidden');
+  nextBtn.classList.remove('hidden');
+}
+function submitMulti() {
+  if (answered) return;
+  const q = questions[questionIndex];
+  const correct = correctValues(q);
+  const chosen = selectedSlotValues();
+  if (chosen.length !== correct.length) return;
+  const matching = usesRelationshipMatching(q);
+  const isCorrect = matching
+    ? correct.every((value, index) => slotSelections[index] === value)
+    : chosen.length === correct.length && chosen.every(value => correct.includes(value));
+  const details = [];
+  let detailText;
+  if (matching) {
+    const prompts = promptsFor(q);
+    correct.forEach((value, index) => {
+      if (slotSelections[index] !== value) details.push(`${prompts[index]} → ${value}`);
+    });
+    detailText = isCorrect
+      ? `Все соответствия верны: ${correct.length} из ${correct.length}.`
+      : 'Правильное соответствие для каждого элемента указано ниже.';
+  } else {
+    const missing = correct.filter(value => !chosen.includes(value));
+    const extra = chosen.filter(value => !correct.includes(value));
+    if (missing.length) details.push(`Не выбрано: ${missing.join('; ')}.`);
+    if (extra.length) details.push(`Лишний выбор: ${extra.join('; ')}.`);
+    detailText = isCorrect ? `Верно отмечены все ${correct.length} места.` : `Правильные места: ${correct.join('; ')}.`;
+  }
+  addFeedback(isCorrect, isCorrect ? 'Все ответы верны!' : 'Есть неточности', detailText, details);
+  selectionStatus.textContent = isCorrect ? `${correct.length} из ${correct.length} — верно` : `${chosen.length} выбрано · проверь соответствие`;
+  finishAnswer(q, isCorrect, [...slotSelections]);
+  renderOptionList(q);
+  updateSlots(q);
+}
+function chooseFunction(button, selected, q) {
+  if (answered) return;
+  const correct = q.muscle.function;
+  const isCorrect = selected === correct;
+  optionsElement.querySelectorAll('.option').forEach(el => {
+    el.disabled = true;
+    const value = el.querySelector('span:last-child').textContent;
+    if (value === correct) el.classList.add('correct');
+    if (value === selected && !isCorrect) el.classList.add('incorrect');
+  });
+  addFeedback(isCorrect, isCorrect ? 'Верно!' : 'Неверно', isCorrect ? 'Правильный ответ. Переходи дальше.' : `Правильный ответ: ${correct}.`);
+  finishAnswer(q, isCorrect, [selected]);
+}
+function advance() {
+  if (!answered) return;
+  questionIndex++;
+  if (questionIndex >= questions.length) showSummary();
+  else renderQuestion();
+}
+const bucketMeta = [
+  { key: 'upper', label: 'Верхняя конечность' },
+  { key: 'lower', label: 'Нижняя конечность' },
+  { key: 'back', label: 'Спина' },
+  { key: 'chest', label: 'Грудь' },
+  { key: 'abdomen', label: 'Живот' },
+  { key: 'perineum', label: 'Промежность и тазовое дно' },
+  { key: 'neck', label: 'Шея' },
+  { key: 'head', label: 'Голова' }
+];
+function emptyBucketStats() {
+  return Object.fromEntries(bucketMeta.map(item => [item.key, { answers: 0, wrong: 0 }]));
+}
+function readSavedStats() {
+  const fresh = () => ({ attempts: 0, answers: 0, correct: 0, last: null, byBucket: emptyBucketStats() });
+  try {
+    let parsed = JSON.parse(localStorage.getItem('anatomyAllMusclesStatsV1') || 'null');
+    if (!parsed || typeof parsed !== 'object') {
+      const legacy = JSON.parse(localStorage.getItem('anatomyUpperLimbStats') || 'null');
+      const migrated = fresh();
+      if (legacy && typeof legacy === 'object') {
+        migrated.attempts = Number(legacy.attempts) || 0;
+        migrated.answers = Number(legacy.answers) || 0;
+        migrated.correct = Number(legacy.correct) || 0;
+        migrated.last = legacy.last && typeof legacy.last === 'object' ? legacy.last : null;
+        Object.values(legacy.byBucket || {}).forEach(item => {
+          if (item && typeof item === 'object') {
+            migrated.byBucket.upper.answers += Number(item.answers) || 0;
+            migrated.byBucket.upper.wrong += Number(item.wrong) || 0;
+          }
+        });
+      }
+      return migrated;
+    }
+    const byBucket = emptyBucketStats();
+    if (parsed.byBucket && typeof parsed.byBucket === 'object') bucketMeta.forEach(item => {
+      const saved = parsed.byBucket[item.key];
+      if (saved && typeof saved === 'object') byBucket[item.key] = { answers: Number(saved.answers) || 0, wrong: Number(saved.wrong) || 0 };
+    });
+    return { attempts: Number(parsed.attempts) || 0, answers: Number(parsed.answers) || 0, correct: Number(parsed.correct) || 0, last: parsed.last && typeof parsed.last === 'object' ? parsed.last : null, byBucket };
+  } catch (_) { return fresh(); }
+}
+
+function renderRadarChart(byBucket) {
+  const chart = document.getElementById('radarChart');
+  const legend = document.getElementById('radarLegend');
+  if (!chart || !legend) return;
+  const width = 360, height = 320, cx = 180, cy = 160, radius = 104;
+  const angles = Array.from({ length: bucketMeta.length }, (_, i) => -90 + i * (360 / bucketMeta.length));
+  const point = (angle, scale) => {
+    const rad = angle * Math.PI / 180;
+    return [cx + Math.cos(rad) * radius * scale, cy + Math.sin(rad) * radius * scale];
+  };
+  const pointsFor = scale => angles.map(a => point(a, scale).map(n => n.toFixed(1)).join(',')).join(' ');
+  const rings = [0.25, 0.5, 0.75, 1].map((scale, index) => `<polygon points="${pointsFor(scale)}" fill="none" stroke="${index === 3 ? '#d5d6dc' : '#e8e8ed'}" stroke-width="${index === 3 ? 1.5 : 1}" />`).join('');
+  const axes = angles.map(a => { const p = point(a, 1); return `<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="#e1e2e7" stroke-width="1" />`; }).join('');
+  const axisNumbers = angles.map((a, i) => { const p = point(a, 1.13); return `<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="800" fill="#a7111a">${i + 1}</text>`; }).join('');
+  const values = bucketMeta.map(item => {
+    const data = byBucket?.[item.key] || { answers: 0, wrong: 0 };
+    return { ...item, answers: data.answers || 0, wrong: data.wrong || 0, rate: data.answers ? Math.round(data.wrong / data.answers * 100) : 0 };
+  });
+  const dataPoints = values.map((value, i) => point(angles[i], value.rate / 100));
+  const polygon = values.some(v => v.answers > 0) ? `<polygon points="${dataPoints.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ')}" fill="rgba(189,23,33,.16)" stroke="#bd1721" stroke-width="2.5" stroke-linejoin="round" />` : '';
+  const dots = values.map((v, i) => {
+    if (!v.answers) return '';
+    const [x,y] = dataPoints[i];
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#bd1721" stroke="#fff" stroke-width="1.5" />`;
+  }).join('');
+  chart.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Диаграмма доли неправильных ответов по областям тела"><title>Доля ошибок по областям тела</title>${rings}${axes}${axisNumbers}${polygon}${dots}<circle cx="${cx}" cy="${cy}" r="2.5" fill="#9a9da5"/><text x="${cx + 5}" y="${cy - 3}" font-size="8" fill="#9a9da5">0%</text><text x="${cx + 5}" y="${cy - radius - 2}" font-size="8" fill="#9a9da5">100%</text></svg>`;
+  const sorted = [...values].sort((a,b) => (b.answers ? b.rate : -1) - (a.answers ? a.rate : -1));
+  legend.innerHTML = sorted.map(value => {
+    const index = bucketMeta.findIndex(item => item.key === value.key) + 1;
+    const detail = value.answers ? `${value.rate}% ошибок · ${value.wrong} из ${value.answers}` : 'Пока нет данных';
+    return `<div class="radar-legend-item"><span class="radar-legend-number">${index}</span><div class="radar-legend-copy"><strong>${value.label}</strong><span>${detail}</span></div></div>`;
+  }).join('');
+}
+
+function recordCategoryAnswer(q, isCorrect) {
+  const stats = readSavedStats();
+  const key = q.muscle.bucket;
+  const current = stats.byBucket[key] || { answers: 0, wrong: 0 };
+  current.answers++;
+  if (!isCorrect) current.wrong++;
+  stats.byBucket[key] = current;
+  try { localStorage.setItem('anatomyAllMusclesStatsV1', JSON.stringify(stats)); }
+  catch (error) { console.warn('Не удалось сохранить статистику по категориям:', error); }
+  updateSavedStats();
+}
+function updateSavedStats() {
+  const stats = readSavedStats();
+  document.getElementById('savedAttempts').textContent = stats.attempts;
+  document.getElementById('savedAnswers').textContent = stats.answers;
+  document.getElementById('savedAccuracy').textContent = stats.answers ? `${Math.round(stats.correct / stats.answers * 100)}%` : '—';
+  const last = document.getElementById('savedLastAttempt');
+  if (stats.last) {
+    const date = new Date(stats.last.date);
+    const dateLabel = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString('ru-RU');
+    last.textContent = `Последняя тренировка${dateLabel ? ` · ${dateLabel}` : ''}: ${stats.last.accuracy}% (${stats.last.correct}/${stats.last.answers} правильных ответов).`;
+  } else last.textContent = 'Заверши первую тренировку — здесь появится история результатов. Данные хранятся только на этом устройстве.';
+  renderRadarChart(stats.byBucket);
+}
+function saveCompletedTraining() {
+  const stats = readSavedStats();
+  const answers = questions.length;
+  const accuracy = answers ? Math.round(correctTotal / answers * 100) : 0;
+  const updated = { attempts: stats.attempts + 1, answers: stats.answers + answers, correct: stats.correct + correctTotal, last: { date: new Date().toISOString(), answers, correct: correctTotal, accuracy }, byBucket: stats.byBucket };
+  try { localStorage.setItem('anatomyAllMusclesStatsV1', JSON.stringify(updated)); }
+  catch (error) { console.warn('Не удалось сохранить статистику на этом устройстве:', error); }
+  updateSavedStats();
+}
+function showSummary() {
+  saveCompletedTraining();
+  show('summary');
+  const total = questions.length;
+  const pct = total ? Math.round(correctTotal / total * 100) : 0;
+  const muscleCount = new Set(questions.map(q => q.muscle.name)).size;
+  document.getElementById('summaryTitle').textContent = isReview ? 'Повторение завершено' : 'Тренировка завершена';
+  document.getElementById('summarySub').textContent = isReview ? 'Ошибки из прошлой попытки проверены ещё раз.' : `Пройдено мышц: ${muscleCount}. Для каждой проверены начало, прикрепление и функция.`;
+  document.getElementById('resultAccuracy').textContent = `${pct}%`;
+  document.getElementById('resultCorrect').textContent = correctTotal;
+  document.getElementById('resultWrong').textContent = wrongTotal;
+  const wrap = document.getElementById('mistakesWrap');
+  const list = document.getElementById('mistakeList');
+  list.replaceChildren();
+  wrap.classList.toggle('hidden', mistakes.length === 0);
+  mistakes.forEach(item => {
+    const box = document.createElement('div'); box.className = 'mistake';
+    const title = document.createElement('strong'); title.textContent = `${item.question.muscle.name} · ${labelForPhase(item.question.phase).toLowerCase()}`;
+    const selected = document.createElement('span');
+    selected.textContent = `Твой ответ: ${Array.isArray(item.selected) ? item.selected.join('; ') : item.selected}`;
+    const expected = correctValues(item.question);
+    const correctLine = document.createElement('span'); correctLine.textContent = `Правильно: ${expected.join('; ')}`;
+    box.append(title, selected, document.createElement('br'), correctLine);
+    list.append(box);
+  });
+  document.getElementById('reviewBtn').classList.toggle('hidden', mistakes.length === 0);
+  document.getElementById('progressFill').style.width = '100%';
+}
+function backToSetup() { show('setup'); }
+
+document.getElementById('startBtn').addEventListener('click', () => startTraining());
+document.getElementById('prevOptionsBtn').addEventListener('click', () => {
+  if (currentOptionPage > 0) { currentOptionPage--; renderOptionList(questions[questionIndex]); }
+});
+document.getElementById('nextOptionsBtn').addEventListener('click', () => {
+  const pageCount = Math.ceil(currentOptions.length / optionPageSize);
+  if (currentOptionPage < pageCount - 1) { currentOptionPage++; renderOptionList(questions[questionIndex]); }
+});
+submitBtn.addEventListener('click', submitMulti);
+nextBtn.addEventListener('click', advance);
+document.getElementById('exitBtn').addEventListener('click', backToSetup);
+document.getElementById('summaryBackBtn').addEventListener('click', backToSetup);
+document.getElementById('retryBtn').addEventListener('click', () => { const saved = lastSelection && typeof lastSelection === 'object' ? lastSelection : { region: 'upper', group: '__all' }; regionSelect.value = saved.region || 'upper'; updateGroupOptions(saved.group || '__all'); startTraining(); });
+document.getElementById('reviewBtn').addEventListener('click', () => startTraining(mistakes.map(item => item.question)));
+document.getElementById('clearStatsBtn').addEventListener('click', () => { try { localStorage.removeItem('anatomyUpperLimbStats'); localStorage.removeItem('anatomyAllMusclesStatsV1'); } catch (_) {} updateSavedStats(); });
+function setMuscleCount() {
+  const n = selectedMuscles().length;
+  const questions = n * 3;
+  const plural = (value, one, few, many) => {
+    const lastTwo = value % 100;
+    if (lastTwo >= 11 && lastTwo <= 14) return many;
+    const last = value % 10;
+    return last === 1 ? one : last >= 2 && last <= 4 ? few : many;
+  };
+  document.getElementById('muscleCount').textContent = `${n} ${plural(n, 'мышца', 'мышцы', 'мышц')} · ${questions} ${plural(questions, 'вопрос', 'вопроса', 'вопросов')}`;
+}
+function updateGroupOptions(keepValue='__all') {
+  const region = regionSelect.value;
+  groupSelect.replaceChildren();
+  if (region === 'all') {
+    const opt = document.createElement('option'); opt.value='__all'; opt.textContent='Все группы'; groupSelect.append(opt); groupSelect.disabled=true;
+  } else {
+    groupSelect.disabled=false;
+    const regionName = regionSelect.options[regionSelect.selectedIndex].text;
+    const allOpt = document.createElement('option'); allOpt.value='__all'; allOpt.textContent=`Вся область: ${regionName}`; groupSelect.append(allOpt);
+    const groups = [...new Set(muscles.filter(m=>m.region===region).map(m=>m.groupKey || m.group))];
+    groups.forEach(group => { const o=document.createElement('option'); o.value=group; o.textContent=group; groupSelect.append(o); });
+    groupSelect.value = groups.includes(keepValue) ? keepValue : '__all';
+  }
+  setMuscleCount();
+}
+regionSelect.addEventListener('change', () => updateGroupOptions('__all'));
+groupSelect.addEventListener('change', setMuscleCount);
+
+
+document.getElementById('modeNote').textContent = `Начало и прикрепление: заполни все поля и нажми «Проверить». Функция: выбери один из четырёх вариантов.`;
+updateGroupOptions('__all');
+updateSavedStats();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch((error) => console.warn('Не удалось подключить офлайн-режим:', error));
+  });
+}
+</script>
+</body>
+</html>
