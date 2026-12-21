@@ -916,63 +916,111 @@ function similarity(a, b) {
   aa.forEach(t => { if (bb.has(t)) overlap++; });
   return overlap / Math.min(aa.size, bb.size);
 }
-function makeNearMisses(phase, correct) {
-  const pool = allPhaseParts(phase).filter(v => !correct.includes(v));
-  const ranked = pool.map(value => ({ value, score: Math.max(...correct.map(c => similarity(value, c)), 0) }))
-    .sort((a,b) => b.score - a.score);
-  // Prefer entries that are real attachment sites elsewhere but are incorrect for this muscle.
-  const high = ranked.filter(x => x.score > 0).slice(0, Math.min(3, ranked.length));
-  let traps = high.map(x => x.value);
-  if (traps.length < 3) {
-    const swaps = [
-      ['медиальный','латеральный'], ['латеральный','медиальный'],
-      ['большой','малый'], ['малый','большой'],
-      ['передняя','задняя'], ['задняя','передняя'],
-      ['тыльная','ладонная'], ['ладонная','тыльная'],
-      ['локтевой','лучевой'], ['лучевой','локтевой'],
-      ['проксимальной','дистальной'], ['дистальной','проксимальной'],
-      ['надостная','подостная'], ['подостная','надостная'],
-      ['надсуставной','подсуставной'], ['подсуставной','надсуставной'],
-      ['средних','дистальных'], ['дистальных','средних']
-    ];
-    for (const part of correct) {
-      for (const [from,to] of swaps) {
-        if (part.toLocaleLowerCase('ru-RU').includes(from)) {
-          const mutated = part.replace(new RegExp(from, 'i'), to);
-          if (!correct.includes(mutated) && !traps.includes(mutated) && !pool.includes(mutated)) traps.push(mutated);
-        }
-        if (traps.length >= 3) break;
-      }
-      if (traps.length >= 3) break;
+function normalisePlaceKey(value) {
+  return String(value || '').toLocaleLowerCase('ru-RU').replace(/ё/g, 'е').replace(/[—–-]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+const attachmentStopTerms = new Set([
+  'и','на','к','в','с','по','из','для','над','под','между','около','возле',
+  'кость','кости','кост','тела','часть','мышцы','мышца','связка','фасция'
+]);
+function attachmentToken(value) {
+  const token = String(value || '').toLocaleLowerCase('ru-RU').replace(/ё/g, 'е');
+  const roots = [
+    [/^надмыщел/, 'надмыщел'], [/^межмышеч/, 'межмышеч'], [/^межкост/, 'межкост'],
+    [/^поверх/, 'поверх'], [/^греб/, 'греб'], [/^бугрист/, 'бугрист'],
+    [/^бугор/, 'бугор'], [/^отрост/, 'отрост'], [/^кра[йяюе]/, 'край'],
+    [/^основан/, 'основан'], [/^верхуш/, 'верхуш'], [/^головк/, 'головк'],
+    [/^ямк/, 'ямк'], [/^фаланг/, 'фаланг'], [/^пяст/, 'пяст'], [/^запяст/, 'запяст'],
+    [/^плечев/, 'плечев'], [/^локтев/, 'локтев'], [/^лучев/, 'лучев'],
+    [/^лопат/, 'лопат'], [/^ключиц/, 'ключиц'], [/^грудин/, 'грудин'],
+    [/^ребер/, 'ребер'], [/^позвоноч/, 'позвоноч'], [/^крестц/, 'крестц'],
+    [/^подвздош/, 'подвздош'], [/^седалищ/, 'седалищ'], [/^лобков/, 'лобков'],
+    [/^бедрен/, 'бедрен'], [/^большеберц/, 'большеберц'], [/^малоберц/, 'малоберц'],
+    [/^пяточ/, 'пяточ'], [/^таран/, 'таран'], [/^ладьевид/, 'ладьевид'],
+    [/^клиновид/, 'клиновид'], [/^кубовид/, 'кубовид'], [/^плюсн/, 'плюсн'],
+    [/^височн/, 'височн'], [/^затылочн/, 'затылочн'], [/^теменн/, 'теменн'],
+    [/^лобн/, 'лобн'], [/^скулов/, 'скулов'], [/^верхнечелюст/, 'верхнечелюст'],
+    [/^нижнечелюст/, 'нижнечелюст'], [/^подъязыч/, 'подъязыч'],
+    [/^щитовид/, 'щитовид'], [/^перстнев/, 'перстнев'],
+    [/^передн/, 'передн'], [/^задн/, 'задн'], [/^медиальн/, 'медиальн'],
+    [/^латеральн/, 'латеральн'], [/^верхн/, 'верхн'], [/^нижн/, 'нижн'],
+    [/^проксимальн/, 'проксимальн'], [/^дистальн/, 'дистальн'],
+    [/^ладонн/, 'ладонн'], [/^тыльн/, 'тыльн'], [/^наружн/, 'наружн'], [/^внутренн/, 'внутренн']
+  ];
+  for (const [pattern, replacement] of roots) if (pattern.test(token)) return replacement;
+  return token.replace(/(ая|яя|ое|ее|ые|ие|ого|его|ому|ему|ыми|ими|ой|ей|ом|ем|а|я|ы|и|у|ю|е)$/,'');
+}
+function attachmentTokens(value) {
+  return new Set((String(value || '').toLocaleLowerCase('ru-RU').replace(/ё/g, 'е').match(/[а-яa-z0-9]+/g) || [])
+    .filter(token => token.length > 2 && !attachmentStopTerms.has(token))
+    .map(attachmentToken));
+}
+function attachmentSimilarity(a, b) {
+  const aa = attachmentTokens(a);
+  const bb = attachmentTokens(b);
+  if (!aa.size || !bb.size) return 0;
+  const common = [...aa].filter(token => bb.has(token));
+  const overlap = common.length / Math.max(aa.size, bb.size);
+  const boneRoots = ['плечев','локтев','лучев','лопат','ключиц','грудин','ребер','позвоноч','крестц','подвздош','седалищ','лобков','бедрен','большеберц','малоберц','пяточ','таран','ладьевид','клиновид','кубовид','плюсн','пяст','фаланг','запяст','височн','затылочн','теменн','лобн','скулов','верхнечелюст','нижнечелюст','подъязыч','щитовид','перстнев'];
+  const siteRoots = ['надмыщел','межмышеч','межкост','поверх','греб','бугрист','бугор','отрост','край','основан','верхуш','головк','ямк'];
+  const sharedBone = common.some(token => boneRoots.includes(token));
+  const sharedSite = common.some(token => siteRoots.includes(token));
+  return overlap * 0.8 + (sharedBone ? 0.42 : 0) + (sharedSite ? 0.28 : 0);
+}
+function attachmentGroupFamily(muscle) {
+  const label = selectionGroupLabel(muscle);
+  const region = muscle.region || muscle.bucket || 'upper';
+  if (region === 'upper') {
+    if (/предплечье/i.test(label)) return 'upper-forearm';
+    if (/кисти/i.test(label)) return 'upper-hand';
+    return 'upper-shoulder-arm';
+  }
+  if (region === 'lower') {
+    if (/таза/i.test(label)) return 'lower-pelvis';
+    if (/бедра/i.test(label)) return 'lower-thigh';
+    if (/голени/i.test(label)) return 'lower-leg';
+    if (/стопы/i.test(label)) return 'lower-foot';
+  }
+  return `${region}-general`;
+}
+function makeNearMisses(q, needed) {
+  const correct = correctValues(q);
+  const correctKeys = new Set(correct.map(normalisePlaceKey));
+  const phaseKey = `${q.phase}Parts`;
+  const targetRegion = q.muscle.region || q.muscle.bucket || 'upper';
+  const targetGroup = selectionGroupLabel(q.muscle);
+  const targetFamily = attachmentGroupFamily(q.muscle);
+  const bestByPlace = new Map();
+
+  // Каждый отвлекающий вариант — реальное место начала/прикрепления другой мышцы
+  // из той же области тела. Сначала предпочитается та же группа, затем соседние группы.
+  // Никакие анатомические структуры не синтезируются и не берутся из других областей.
+  for (const source of muscles) {
+    const sourceRegion = source.region || source.bucket || 'upper';
+    if (source.name === q.muscle.name || sourceRegion !== targetRegion) continue;
+    for (const value of source[phaseKey] || []) {
+      const key = normalisePlaceKey(value);
+      if (!key || correctKeys.has(key)) continue;
+      const sameGroup = selectionGroupLabel(source) === targetGroup;
+      const sameFamily = attachmentGroupFamily(source) === targetFamily;
+      const anatomyScore = Math.max(...correct.map(part => attachmentSimilarity(value, part)), 0);
+      const score = (sameGroup ? 3.0 : 0) + (sameFamily ? 0.55 : 0) + anatomyScore;
+      const previous = bestByPlace.get(key);
+      if (!previous || score > previous.score) bestByPlace.set(key, { value, score, tie: Math.random() });
     }
   }
-  const fallback = phase === 'origin'
-    ? ['Медиальный надмыщелок плечевой кости','Латеральный надмыщелок плечевой кости','Клювовидный отросток лопатки','Подсуставной бугорок лопатки','Межкостная перепонка предплечья','Удерживатель сгибателей']
-    : ['Большой бугорок плечевой кости','Малый бугорок плечевой кости','Бугристость лучевой кости','Бугристость локтевой кости','Локтевой отросток локтевой кости','Основание V пястной кости'];
-  for (const value of shuffle(fallback)) {
-    if (traps.length >= 3) break;
-    if (!correct.includes(value) && !traps.includes(value)) traps.push(value);
-  }
-  return traps.slice(0,3);
+  return [...bestByPlace.values()]
+    .sort((a, b) => b.score - a.score || a.tie - b.tie)
+    .slice(0, needed)
+    .map(item => item.value);
 }
 function makeMultiOptions(q) {
   const correct = correctValues(q);
-  const traps = makeNearMisses(q.phase, correct);
-  const pool = allPhaseParts(q.phase).filter(v => !correct.includes(v) && !traps.includes(v));
-  // Обычно всего 8 вариантов. Если правильных мест 6–8, добавляем три ловушки
-  // сверх восьми и разбиваем список на страницы по 8, чтобы не обрезать ответы.
-  const totalNeeded = Math.max(multiOptionCount, correct.length + traps.length);
-  const fillCount = totalNeeded - correct.length - traps.length;
-  const fillers = shuffle(pool).slice(0, fillCount);
-  // Safety fill in the unlikely event the data is later shortened.
-  const fallbackPool = (q.phase === 'origin'
-    ? ['Латеральный надмыщелок плечевой кости','Клювовидный отросток лопатки','Задняя поверхность плечевой кости','Удерживатель сгибателей']
-    : ['Большой бугорок плечевой кости','Бугристость лучевой кости','Локтевой отросток локтевой кости','Основание I пястной кости']);
-  for (const v of fallbackPool) {
-    if (correct.length + traps.length + fillers.length >= totalNeeded) break;
-    if (!correct.includes(v) && !traps.includes(v) && !fillers.includes(v)) fillers.push(v);
-  }
-  return shuffle([...correct, ...traps, ...fillers].slice(0, totalNeeded));
+  // Оставляем прежнее правило: минимум 8 вариантов и не менее 3 отвлекающих.
+  // Если правильных частей много, варианты разбиваются на страницы по 8, как и раньше.
+  const totalNeeded = Math.max(multiOptionCount, correct.length + 3);
+  const traps = makeNearMisses(q, totalNeeded - correct.length);
+  return shuffle([...correct, ...traps]);
 }
 const functionStopTerms = new Set(['и','на','к','в','с','по','из','для','при','всей','мышцы','рука','до','горизонтального','уровня','передняя','задняя','часть','между','всем','остальным','области']);
 function functionTerms(value) {
@@ -989,11 +1037,17 @@ function functionSimilarity(a, b) {
 }
 function makeFunctionOptions(q) {
   const correct = q.muscle.function;
-  // Функции других мышц той же группы получают небольшой приоритет:
-  // так ловушки остаются близкими по анатомической области и движению.
-  const candidates = muscles.filter(m => m.function !== correct).map(m => ({
+  const targetRegion = q.muscle.region || q.muscle.bucket || 'upper';
+  const targetGroup = selectionGroupLabel(q.muscle);
+  // Функции-ловушки тоже берутся только из той же области тела;
+  // одна и та же группа и близкие по смыслу движения получают приоритет.
+  const candidates = muscles.filter(m =>
+    m.name !== q.muscle.name &&
+    (m.region || m.bucket || 'upper') === targetRegion &&
+    m.function !== correct
+  ).map(m => ({
     value: m.function,
-    score: functionSimilarity(m.function, correct) + (m.bucket === q.muscle.bucket ? 0.22 : 0),
+    score: functionSimilarity(m.function, correct) + (selectionGroupLabel(m) === targetGroup ? 0.28 : 0),
     tie: Math.random()
   }));
   const bestByValue = new Map();
@@ -1002,8 +1056,7 @@ function makeFunctionOptions(q) {
     if (!old || item.score > old.score) bestByValue.set(item.value, item);
   });
   const ranked = [...bestByValue.values()].sort((a, b) => b.score - a.score || a.tie - b.tie);
-  const traps = ranked.slice(0, answerCount - 1).map(item => item.value);
-  return shuffle([...traps, correct]);
+  return shuffle([...ranked.slice(0, answerCount - 1).map(item => item.value), correct]);
 }
 function show(section) {
   setup.classList.toggle('hidden', section !== 'setup');
