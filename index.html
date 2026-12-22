@@ -536,6 +536,24 @@ select:focus-visible, button:focus-visible { outline: 3px solid rgba(181,18,27,.
   .group-picker-head { align-items:flex-start; }
 }
 </style>
+<style id="latin-name-modes-v1">
+.latin-mode-control {
+  display:grid; grid-template-columns:minmax(150px,.8fr) minmax(220px,1fr);
+  align-items:center; gap:7px 12px; margin:13px 0 12px; padding:11px 12px;
+  border:1px solid #e8e9ee; border-radius:11px; background:#fff;
+}
+.latin-mode-control > label { color:#454954; font-size:11px; font-weight:800; }
+.latin-mode-control select {
+  width:100%; min-height:40px; padding:9px 36px 9px 11px; border:1px solid #e1e2e8;
+  border-radius:9px; background-color:#fff; font-size:12px;
+}
+.latin-mode-note { grid-column:1/-1; margin:0; color:#858994; font-size:10px; line-height:1.45; }
+.muscle-title.latin-only { font-size:clamp(20px,4.2vw,28px); overflow-wrap:anywhere; }
+@media (max-width:650px) {
+  .latin-mode-control { grid-template-columns:1fr; gap:7px; padding:10px 11px; }
+  .latin-mode-note { grid-column:1; }
+}
+</style>
 
 </head>
 <body>
@@ -581,6 +599,15 @@ select:focus-visible, button:focus-visible { outline: 3px solid rgba(181,18,27,.
           <label class="book-order-toggle"><input type="checkbox" id="bookOrderToggle"> <span>По порядку в учебнике</span></label>
         </div>
       </div>
+    </div>
+    <div class="latin-mode-control">
+      <label for="latinNameMode">Латинские названия мышц</label>
+      <select id="latinNameMode" aria-label="Режим отображения названий мышц">
+        <option value="ru">Русские названия</option>
+        <option value="both">Русские + латинские в скобках</option>
+        <option value="latin">Только латинские названия</option>
+      </select>
+      <p class="latin-mode-note">Меняется только название мышцы. Начало, прикрепление, функции, группы и варианты ответов остаются по-русски — так они даны у Сапина. Для двух позиций, где латинское название в тексте не приведено, будет показана пометка.</p>
     </div>
     <div class="answer-mode" aria-label="Режим ответов">
       <div class="answer-mode-label">Режим ответов</div>
@@ -701,12 +728,21 @@ function capitalisePlace(value) {
   const trimmed = String(value || '').trim();
   return trimmed ? trimmed.charAt(0).toLocaleUpperCase('ru-RU') + trimmed.slice(1) : trimmed;
 }
+// Latin muscle nomenclature transcribed from Sapin, volume 1. Null means the book does not supply a Latin name for that row.
+const latinNameByRussian = Object.freeze({"Дельтовидная мышца":"m. deltoideus","Надостная мышца":"m. supraspinatus","Подостная мышца":"m. infraspinatus","Малая круглая мышца":"m. teres minor","Большая круглая мышца":"m. teres major","Подлопаточная мышца":"m. subscapularis","Клювовидно-плечевая мышца":"m. coracobrachialis","Двуглавая мышца плеча":"m. biceps brachii","Плечевая мышца":"m. brachialis","Трехглавая мышца плеча":"m. triceps brachii","Локтевая мышца":"m. anconeus","Плечелучевая мышца":"m. brachioradialis","Круглый пронатор":"m. pronator teres","Лучевой сгибатель запястья":"m. flexor carpi radialis","Длинная ладонная мышца":"m. palmaris longus","Локтевой сгибатель запястья":"m. flexor carpi ulnaris","Поверхностный сгибатель пальцев":"m. flexor digitorum superficialis","Глубокий сгибатель пальцев":"m. flexor digitorum profundus","Длинный сгибатель большого пальца кисти":"m. flexor pollicis longus","Квадратный пронатор":"m. pronator quadratus","Длинный лучевой разгибатель запястья":"m. extensor carpi radialis longus","Короткий лучевой разгибатель запястья":"m. extensor carpi radialis brevis","Разгибатель пальцев":"m. extensor digitorum","Разгибатель мизинца":"m. extensor digiti minimi","Локтевой разгибатель запястья":"m. extensor carpi ulnaris","Супинатор":"m. supinator","Длинная мышца, отводящая большой палец кисти":"m. abductor pollicis longus","Короткий разгибатель большого пальца кисти":"m. extensor pollicis brevis","Длинный разгибатель большого пальца кисти":"m. extensor pollicis longus","Разгибатель указательного пальца":"m. extensor indicis","Короткая мышца, отводящая большой палец кисти":"m. abductor pollicis brevis","Короткий сгибатель большого пальца кисти":"m. flexor pollicis brevis","Мышца, противопоставляющая большой палец кисти":"m. opponens pollicis","Мышца, приводящая большой палец кисти":"m. adductor pollicis","Короткая ладонная мышца":"m. palmaris brevis","Мышца, отводящая мизинец":"m. abductor digiti minimi","Короткий сгибатель мизинца":"m. flexor digiti minimi","Мышца, противопоставляющая мизинец":"m. opponens digiti minimi","Червеобразные мышцы":"mm. lumbricales","Ладонные межкостные мышцы":"mm. interossei palmares","Тыльные межкостные мышцы":"mm. interossei dorsales","Трапециевидная мышца":"m. trapezius","Широчайшая мышца спины":"m. latissimus dorsi","Большая ромбовидная мышца":"m. rhomboideus major","Малая ромбовидная мышца":"m. rhomboideus minor","Мышца, поднимающая лопатку":"m. levator scapulae","Верхняя задняя зубчатая мышца":"m. serratus posterior superior","Нижняя задняя зубчатая мышца":"m. serratus posterior inferior","Ременная мышца головы":"m. splenius capitis","Ременная мышца шеи":"m. splenius cervicis","Мышца, выпрямляющая позвоночник":"m. erector spinae","Поперечно-остистая мышца":"m. transversospinalis","Межостистые мышцы":"mm. interspinales","Межпоперечные мышцы":"mm. intertransversarii","Большая задняя прямая мышца головы":"m. rectus capitis posterior major","Малая задняя прямая мышца головы":"m. rectus capitis posterior minor","Верхняя косая мышца головы":"m. obliquus capitis superior","Нижняя косая мышца головы":"m. obliquus capitis inferior","Большая грудная мышца":"m. pectoralis major","Малая грудная мышца":"m. pectoralis minor","Подключичная мышца":"m. subclavius","Передняя зубчатая мышца":"m. serratus anterior","Наружные межрёберные мышцы":"mm. intercostales externi","Внутренние межрёберные мышцы":"mm. intercostales interni","Подрёберные мышцы":"mm. subcostales","Поперечная мышца груди":"m. transversus thoracis","Мышцы, поднимающие рёбра":null,"Наружная косая мышца живота":"m. obliquus externus abdominis","Внутренняя косая мышца живота":"m. obliquus internus abdominis","Поперечная мышца живота":"m. transversus abdominis","Прямая мышца живота":"m. rectus abdominis","Пирамидальная мышца":"m. pyramidalis","Квадратная мышца поясницы":"m. quadratus lumborum","Поверхностная поперечная мышца промежности":"m. transversus perinei superficialis","Седалищно-пещеристая мышца":"m. ischiocavernosus","Луковично-губчатая мышца":"m. bulbospongiosus","Глубокая поперечная мышца промежности":"m. transversus perinei profundus","Наружный сфинктер мочеиспускательного канала":"m. sphincter urethrae externus","Мышца, поднимающая задний проход":"m. levator ani","Копчиковая мышца":"m. coccygeus","Наружный сфинктер заднего прохода":"m. sphincter ani externus","Подкожная мышца шеи":"m. platysma","Грудино-ключично-сосцевидная мышца":"m. sternocleidomastoideus","Двубрюшная мышца":"m. digastricus","Шилоподъязычная мышца":"m. stylohyoideus","Челюстно-подъязычная мышца":"m. mylohyoideus","Подбородочно-подъязычная мышца":"m. geniohyoideus","Грудино-подъязычная мышца":"m. sternohyoideus","Лопаточно-подъязычная мышца":"m. omohyoideus","Щито-подъязычная мышца":"m. thyrohyoideus","Передняя лестничная мышца":"m. scalenus anterior","Средняя лестничная мышца":"m. scalenus medius","Задняя лестничная мышца":"m. scalenus posterior","Длинная мышца шеи":"m. longus colli","Длинная мышца головы":"m. longus capitis","Передняя прямая мышца головы":"m. rectus capitis anterior","Латеральная прямая мышца головы":"m. rectus capitis lateralis","Затылочно-лобная мышца — затылочное брюшко":"m. occipitofrontalis","Затылочно-лобная мышца — лобное брюшко":"m. occipitofrontalis","Височно-теменная мышца":"m. temporoparietalis","Мышца, сморщивающая бровь":"m. corrugator supercilii","Мышца гордецов":"m. procerus","Круговая мышца глаза — глазничная часть":"m. orbicularis oculi","Круговая мышца глаза — вековая часть":"m. orbicularis oculi","Круговая мышца глаза — слёзная часть":"m. orbicularis oculi","Носовая мышца — поперечная часть":"m. nasalis","Носовая мышца — крыльная часть":"m. nasalis","Мышца, опускающая перегородку носа":"m. depressor septi nasi","Круговая мышца рта":"m. orbicularis oris","Мышца, опускающая угол рта":"m. depressor anguli oris","Мышца, опускающая нижнюю губу":"m. depressor labii inferioris","Подбородочная мышца":"m. mentalis","Щёчная мышца":"m. buccinator","Мышца, поднимающая верхнюю губу":"m. levator labii superioris","Большая и малая скуловые мышцы":"m. zygomaticus major et m. zygomaticus minor","Мышца, поднимающая угол рта":"m. levator anguli oris","Мышца смеха":"m. risorius","Передняя ушная мышца":"m. auricularis anterior","Верхняя ушная мышца":"m. auricularis superior","Задняя ушная мышца":"m. auricularis posterior","Жевательная мышца — поверхностная часть":"m. masseter","Жевательная мышца — глубокая часть":"m. masseter","Височная мышца":"m. temporalis","Медиальная крыловидная мышца":"m. pterygoideus medialis","Латеральная крыловидная мышца":"m. pterygoideus lateralis","Подвздошно-поясничная мышца":null,"Внутренняя запирательная мышца":"m. obturator internus","Грушевидная мышца":"m. piriformis","Большая ягодичная мышца":"m. gluteus maximus","Средняя ягодичная мышца":"m. gluteus medius","Малая ягодичная мышца":"m. gluteus minimus","Квадратная мышца бедра":"m. quadratus femoris","Наружная запирательная мышца":"m. obturator externus","Напрягатель широкой фасции бедра":"m. tensor fasciae latae","Верхняя и нижняя близнецовые мышцы":"m. gemellus superior et m. gemellus inferior","Портняжная мышца":"m. sartorius","Четырёхглавая мышца бедра":"m. quadriceps femoris","Двуглавая мышца бедра":"m. biceps femoris","Полусухожильная мышца":"m. semitendinosus","Полуперепончатая мышца":"m. semimembranosus","Тонкая мышца":"m. gracilis","Гребенчатая мышца":"m. pectineus","Длинная приводящая мышца":"m. adductor longus","Короткая приводящая мышца":"m. adductor brevis","Большая приводящая мышца":"m. adductor magnus","Трёхглавая мышца голени":"m. triceps surae","Подошвенная мышца":"m. plantaris","Подколенная мышца":"m. popliteus","Длинный сгибатель пальцев стопы":"m. flexor digitorum longus","Задняя большеберцовая мышца":"m. tibialis posterior","Длинный сгибатель большого пальца стопы":"m. flexor hallucis longus","Передняя большеберцовая мышца":"m. tibialis anterior","Длинный разгибатель пальцев стопы":"m. extensor digitorum longus","Длинная малоберцовая мышца":"m. peroneus longus","Короткая малоберцовая мышца":"m. peroneus brevis","Короткий разгибатель пальцев стопы":"m. extensor digitorum brevis","Короткий разгибатель большого пальца стопы":"m. extensor hallucis brevis","Мышца, отводящая большой палец стопы":"m. abductor hallucis","Короткий сгибатель большого пальца стопы":"m. flexor hallucis brevis","Мышца, приводящая большой палец стопы":"m. adductor hallucis","Мышца, отводящая мизинец стопы":"m. abductor digiti minimi","Короткий сгибатель мизинца стопы":"m. flexor digiti minimi brevis","Короткий сгибатель пальцев стопы":"m. flexor digitorum brevis","Квадратная мышца подошвы":"m. quadratus plantae","Червеобразные мышцы стопы (4)":"mm. lumbricales","Межкостные мышцы стопы — подошвенные (3) и тыльные (4)":"mm. interossei dorsales et plantares","Подбородочно-язычная мышца":"m. genioglossus","Хрящеязычная мышца":"m. chondroglossus","Подъязычно-язычная мышца":"m. hyoglossus","Шилоязычная мышца":"m. styloglossus"});
+function formatMuscleName(muscle) {
+  const latin = muscle.latinName;
+  if (latinNameMode === 'both') return latin ? `${muscle.name} (${latin})` : `${muscle.name} (латинское название в тексте Сапина не приведено)`;
+  if (latinNameMode === 'latin') return latin || `${muscle.name} — латинское название в тексте Сапина не приведено`;
+  return muscle.name;
+}
 function splitPlaces(value) {
   return String(value || '').split(/\s*,\s*/).map(capitalisePlace).filter(Boolean);
 }
 
 const muscles = musclesRaw.map((m, bookOrderIndex) => ({
   ...m,
+  latinName: Object.prototype.hasOwnProperty.call(latinNameByRussian, m.name) ? latinNameByRussian[m.name] : null,
   bookOrderIndex,
   region: m.region || 'upper',
   bucket: m.region || m.bucket || 'upper',
@@ -760,7 +796,7 @@ function renderAtlas(q) {
   const fig = atlasFigures[data.fig];
   const labels = Array.isArray(data.label) ? data.label : [data.label];
   image.src = fig.src;
-  image.alt = `Анатомическая схема: ${q.muscle.name}. ${fig.view}. Смотри номер ${labels.filter(label => label != null).join(', ') || 'не указан'} в подписи к рисунку.`;
+  image.alt = `Анатомическая схема: ${formatMuscleName(q.muscle)}. ${fig.view}. Смотри номер ${labels.filter(label => label != null).join(', ') || 'не указан'} в подписи к рисунку.`;
   view.textContent = fig.view;
   number.textContent = `${fig.number ? `Рис. ${fig.number} · ` : ''}${labels.some(label => label != null) ? labels.filter(label => label != null).map(label => `№ ${label}`).join(' · ') : 'Обзорная схема'}`;
   note.textContent = data.note || ((fig.markers && Object.keys(fig.markers).length) ? 'На схеме красным отмечен номер мышцы; ориентируйся на линию-указатель и подпись.' : 'Это исходная анатомическая иллюстрация. Сопоставь номер над схемой с нумерованной подписью под рисунком.');
@@ -849,6 +885,7 @@ let currentOptions = [];
 let selectedFunction = null;
 let oralSelections = new Set();
 let oralMode = (() => { try { return localStorage.getItem('anatomyAnswerMode') === 'oral'; } catch (_) { return false; } })();
+let latinNameMode = (() => { try { const v = localStorage.getItem('anatomyLatinNameMode'); return ['ru', 'both', 'latin'].includes(v) ? v : 'ru'; } catch (_) { return 'ru'; } })();
 
 function shuffle(items) {
   const a = [...items];
@@ -1289,7 +1326,8 @@ function renderQuestion() {
   document.getElementById('accuracyStat').textContent = questionIndex ? `${Math.round(correctTotal / questionIndex * 100)}%` : '—';
   document.getElementById('muscleKicker').textContent = `Вопрос ${questionIndex + 1} из ${questions.length}`;
   document.getElementById('roundLabel').textContent = `Шаг ${({origin:1, insertion:2, function:3})[q.phase]} из 3 · ${phaseName}`;
-  document.getElementById('muscleTitle').textContent = q.muscle.name;
+  document.getElementById('muscleTitle').textContent = formatMuscleName(q.muscle);
+  document.getElementById('muscleTitle').classList.toggle('latin-only', latinNameMode === 'latin');
   document.getElementById('muscleGroup').textContent = q.muscle.group;
   renderAtlas(q);
   document.getElementById('questionLabel').textContent = `${phaseName} мышцы`;
@@ -1589,7 +1627,7 @@ function showSummary() {
   wrap.classList.toggle('hidden', mistakes.length === 0);
   mistakes.forEach(item => {
     const box = document.createElement('div'); box.className = 'mistake';
-    const title = document.createElement('strong'); title.textContent = `${item.question.muscle.name} · ${labelForPhase(item.question.phase).toLowerCase()}`;
+    const title = document.createElement('strong'); title.textContent = `${formatMuscleName(item.question.muscle)} · ${labelForPhase(item.question.phase).toLowerCase()}`;
     const selected = document.createElement('span');
     selected.textContent = `Твой ответ: ${Array.isArray(item.selected) ? item.selected.join('; ') : item.selected}`;
     const expected = correctValues(item.question);
@@ -1620,6 +1658,12 @@ function setAnswerMode(mode) {
 }
 document.getElementById('standardModeBtn').addEventListener('click', () => setAnswerMode('standard'));
 document.getElementById('oralModeBtn').addEventListener('click', () => setAnswerMode('oral'));
+const latinNameModeSelect = document.getElementById('latinNameMode');
+latinNameModeSelect.value = latinNameMode;
+latinNameModeSelect.addEventListener('change', () => {
+  latinNameMode = ['ru', 'both', 'latin'].includes(latinNameModeSelect.value) ? latinNameModeSelect.value : 'ru';
+  try { localStorage.setItem('anatomyLatinNameMode', latinNameMode); } catch (_) {}
+});
 document.getElementById('startBtn').addEventListener('click', () => startTraining());
 document.getElementById('prevOptionsBtn').addEventListener('click', () => {
   if (currentOptionPage > 0) { currentOptionPage--; renderOptionList(questions[questionIndex]); }
